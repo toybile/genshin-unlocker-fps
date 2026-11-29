@@ -78,7 +78,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
     </Style>
   </Window.Resources>
 
-  <Border CornerRadius="20" ClipToBounds="True">
+  <Border CornerRadius="20">
     <Border.Background>
       <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#2A1E5C" Offset="0"/>
@@ -87,6 +87,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
       </LinearGradientBrush>
     </Border.Background>
     <Grid>
+      <Grid.Clip><RectangleGeometry Rect="0,0,440,650" RadiusX="20" RadiusY="20"/></Grid.Clip>
       <Canvas IsHitTestVisible="False">
         <Ellipse Width="260" Height="260" Canvas.Left="-80" Canvas.Top="200" Fill="#7A4CFF" Opacity="0.45">
           <Ellipse.Effect><BlurEffect Radius="120"/></Ellipse.Effect></Ellipse>
@@ -97,9 +98,11 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
       <Image x:Name="Arte" Width="230" Height="230" HorizontalAlignment="Right" VerticalAlignment="Top"
              Margin="0,0,-10,0" Stretch="UniformToFill" Opacity="0.95" IsHitTestVisible="False">
         <Image.OpacityMask>
-          <RadialGradientBrush GradientOrigin="0.65,0.1" Center="0.65,0.1" RadiusX="0.75" RadiusY="0.9">
-            <GradientStop Color="#FF000000" Offset="0.45"/>
-            <GradientStop Color="#00000000" Offset="1"/>
+          <RadialGradientBrush GradientOrigin="0.75,0.15" Center="0.75,0.15" RadiusX="0.74" RadiusY="0.78">
+            <GradientStop Color="#FF000000" Offset="0.25"/>
+            <GradientStop Color="#99000000" Offset="0.55"/>
+            <GradientStop Color="#30000000" Offset="0.78"/>
+            <GradientStop Color="#00000000" Offset="0.97"/>
           </RadialGradientBrush>
         </Image.OpacityMask>
       </Image>
@@ -290,7 +293,7 @@ function Atualizar {
         $ui.TxtJogo.Foreground = B '#C9C2E8'; $ui.IcoJogo.Foreground = B '#C9C2E8'
     }
     if ($script:fase -in 'parado', 'fim' -and $sac -eq 0) {
-        $ui.BtnJogar.Content = 'Religar proteção'
+        $ui.BtnJogar.Content = 'Religar proteção'; $ui.BtnJogar.Tag = [string][char]0xEA18
         $ui.TxtStatus.Text = 'A proteção ficou desligada de uma vez anterior.'
     }
     Etapas
@@ -301,7 +304,7 @@ function Religar {
     Set-SAC 1
     $script:fase = 'fim'
     $ui.BtnJogar.IsEnabled = $true; $ui.SlFps.IsEnabled = $true
-    $ui.BtnJogar.Content = "Jogar a $([int]$ui.SlFps.Value) FPS"
+    $ui.BtnJogar.Content = "Jogar a $([int]$ui.SlFps.Value) FPS"; $ui.BtnJogar.Tag = [string][char]0xE768
     if ((Get-SAC) -eq 1) {
         $ui.TxtStatus.Text = 'Jogo fechado. Proteção ligada de novo.'; $ui.TxtStatus.Foreground = B '#7FE0A8'
         Log "Sessão encerrada · proteção religada"
