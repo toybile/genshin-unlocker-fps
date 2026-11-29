@@ -11,6 +11,19 @@ Ao clicar em **Jogar**, o app:
 3. espera o jogo fechar (ou o botão **Fechar o jogo**);
 4. fecha o Unlocker e **religa a proteção**, confirmando na tela se ela voltou mesmo.
 
+## Telas
+
+| Pronto para jogar | Durante a partida | Partida encerrada |
+|---|---|---|
+| <img src="docs/1-inicio.png" width="260"> | <img src="docs/2-jogando.png" width="260"> | <img src="docs/3-fim.png" width="260"> |
+
+| Proteção ficou desligada | Confirmação ao fechar o jogo | Confirmação ao sair do app |
+|---|---|---|
+| <img src="docs/4-religar.png" width="260"> | <img src="docs/5-confirmar-fechar.png" width="260"> | <img src="docs/6-confirmar-sair.png" width="260"> |
+
+- **Durante a partida**, o botão vira **Fechar o jogo**: fecha o Genshin e religa a proteção.
+- **Proteção ficou desligada** aparece se o app foi fechado à força no meio de uma partida.
+
 ## Por que isso existe
 
 O Genshin limita o jogo a 120 FPS. O FPS Unlocker passa desse limite escrevendo
