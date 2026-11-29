@@ -1,0 +1,102 @@
+# Genshin Unlocker FPS
+
+Um app para jogar Genshin Impact acima de 120 FPS com o
+[genshin-fps-unlock](https://github.com/34736384/genshin-fps-unlock) sem
+precisar mexer na proteção do Windows na mão a cada partida.
+
+Ao clicar em **Jogar**, o app:
+
+1. desliga o **Controle Inteligente de Aplicativos** (Smart App Control) do Windows;
+2. abre o FPS Unlocker, que abre o Genshin com o FPS escolhido;
+3. espera o jogo fechar (ou o botão **Fechar o jogo**);
+4. fecha o Unlocker e **religa a proteção**, confirmando na tela se ela voltou mesmo.
+
+## Por que isso existe
+
+O Genshin limita o jogo a 120 FPS. O FPS Unlocker passa desse limite escrevendo
+na memória do jogo, e por isso o Windows o trata como software suspeito. Há
+duas proteções diferentes envolvidas, e cada uma pede uma solução diferente.
+
+### Microsoft Defender (antivírus)
+
+O Defender detecta o Unlocker como `HackTool` e pode apagar o arquivo sem
+avisar. Para evitar isso, crie uma **exclusão só para a pasta do Unlocker**:
+
+Segurança do Windows → Proteção contra vírus e ameaças → Gerenciar
+configurações → Exclusões → Adicionar uma exclusão → **Pasta** → escolha a
+pasta `src` deste projeto.
+
+O Defender continua protegendo o resto do PC; só deixa de verificar essa
+pasta. Por isso, mantenha nela apenas os arquivos do projeto. Para desfazer,
+remova a exclusão na mesma tela.
+
+### Controle Inteligente de Aplicativos (Smart App Control)
+
+É a proteção que mostra o erro:
+
+> Failed to load stub module … An Application Control policy has blocked this file. Malicious binary reputation.
+
+Ela bloqueia programas com má reputação e **não aceita exceções por arquivo
+ou pasta**: ou está ligada para tudo, ou desligada. A exclusão do Defender
+não vale para ela.
+
+Este app a desliga só durante a partida e a religa quando o jogo fecha,
+alterando `HKLM\SYSTEM\CurrentControlSet\Control\CI\Policy\VerifiedAndReputablePolicyState`
+(0 = desligada, 1 = ligada) e aplicando a mudança com `CiTool.exe -r`.
+Por isso o app pede permissão de administrador ao abrir.
+
+**Cuidados:**
+
+- Enquanto o jogo está aberto, o PC fica sem essa proteção. Não instale nem
+  abra outros programas desconhecidos durante a partida.
+- Se o app for fechado à força (ou o PC desligar) no meio da partida, a
+  proteção pode ficar desligada. Ao abrir de novo, o app avisa e o botão vira
+  **Religar proteção**. Também dá para religar em Segurança do Windows →
+  Controle de aplicativos e navegador.
+- Em algumas versões do Windows 11, o Controle Inteligente desligado não pode
+  ser religado sem reinstalar o sistema. Este app foi testado no Windows 11
+  26H2, em que religar funciona.
+
+### Conta do jogo
+
+Usar o FPS Unlocker viola os termos de uso da HoYoverse. Não há relatos
+conhecidos de banimento por ele, mas o risco é de quem usa.
+
+## Instalação
+
+1. Baixe a última release do
+   [genshin-fps-unlock](https://github.com/34736384/genshin-fps-unlock/releases)
+   e coloque `unlockfps_nc.exe` e `UnlockerStub.dll` na pasta `src`. Esses
+   arquivos não estão no repositório.
+2. Crie a exclusão do Defender para a pasta `src` (veja acima).
+3. Em `src/fps_config.json`, ajuste `GamePath` para o `GenshinImpact.exe` da
+   sua instalação.
+4. Crie o atalho de abertura (rode uma vez no PowerShell, dentro da pasta do projeto):
+
+   ```powershell
+   .\criar-atalho.ps1
+   ```
+
+5. Abra pelo atalho **Genshin Unlocker FPS** e aceite o aviso de administrador.
+
+## Uso
+
+- Escolha o FPS no seletor (de 60 a 360, de 1 em 1). O valor é gravado em
+  `src/fps_config.json`.
+- Clique em **Jogar**. As etapas Abrir → Jogando → Fechar acendem conforme a partida.
+- Para sair, feche o jogo normalmente ou clique em **Fechar o jogo**.
+- O quadro **Últimas sessões** mostra o histórico, salvo em `src/historico.log`
+  (fora do repositório).
+
+## Arquivos
+
+| Arquivo | Para quê |
+|---|---|
+| `src/GenshinUnlockerFPS.ps1` | O app (PowerShell + WPF) |
+| `src/fps_config.json` | Configuração do FPS Unlocker |
+| `src/icone.png` | Ícone e arte do cabeçalho, extraídos do Unlocker |
+| `src/Genshin 300 FPS.bat` | Versão antiga em linha de comando, mesma lógica |
+| `criar-atalho.ps1` | Cria o atalho com ícone e "executar como administrador" |
+
+O app é um script, não um `.exe`, de propósito: um executável novo e sem
+assinatura seria bloqueado pelo próprio Controle Inteligente de Aplicativos.

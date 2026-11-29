@@ -1,0 +1,9 @@
+# Binarios de terceiros: baixar do projeto original (ver README)
+src/unlockfps_nc.exe
+src/UnlockerStub.dll
+
+# Dados locais
+src/historico.log
+
+# Atalho gerado por criar-atalho.ps1 (caminhos desta maquina)
+*.lnk
