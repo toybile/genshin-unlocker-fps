@@ -96,7 +96,19 @@ conhecidos de banimento por ele, mas o risco é de quem usa.
 
 - Escolha o FPS no seletor (de 60 a 360, de 1 em 1). O valor é gravado em
   `src/fps_config.json`.
-- Clique em **Jogar**. As etapas Abrir → Jogando → Fechar acendem conforme a partida.
+- Clique em **Jogar**. Antes de tudo, o app compara a versão instalada (`config.ini`
+  da pasta do jogo) com a versão atual no servidor público da HoYoverse. Se houver
+  atualização, ele pergunta se você quer baixar:
+  - **Atualizar** abre o launcher da HoYoverse pela Epic, onde fica o botão de
+    atualizar. A proteção do Windows continua ligada durante o download. Depois,
+    clique em **Jogar** de novo.
+  - **Agora não** cancela a partida, porque o Genshin não abre desatualizado.
+  - Sem internet, a checagem é pulada e o jogo abre normalmente.
+- As etapas Abrir → Jogando → Fechar acendem conforme a partida.
+- O botão **—** esconde o app na bandeja do sistema (setinha **^** da barra de
+  tarefas). Ele continua acompanhando o jogo e avisa num balão quando religa a
+  proteção. Clique no ícone para reabrir; com o botão direito há **Abrir** e **Sair**.
+  O **×** encerra o app.
 - Para sair, feche o jogo normalmente ou clique em **Fechar o jogo**.
 - O quadro **Últimas sessões** mostra o histórico, salvo em `src/historico.log`
   (fora do repositório).
