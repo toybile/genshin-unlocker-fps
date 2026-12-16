@@ -222,7 +222,7 @@ function Salvar-Fps([int]$v) {
     [IO.File]::WriteAllText($cfgPath, $t)
 }
 
-function Confirmar($titulo, $texto, $sim, $nao) {
+function Confirmar($titulo, $texto, $sim, $nao, [int]$icone = 0xE7FC) {
     [xml]$dx = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Width="340" SizeToContent="Height" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
@@ -242,7 +242,7 @@ function Confirmar($titulo, $texto, $sim, $nao) {
     <StackPanel Margin="24,22,24,20">
       <StackPanel Orientation="Horizontal">
         <Border Width="34" Height="34" CornerRadius="17" Background="#3A3018" Margin="0,0,12,0">
-          <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE7FC;" FontSize="15" Foreground="#E8C989" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          <TextBlock x:Name="Ico" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#E8C989" HorizontalAlignment="Center" VerticalAlignment="Center"/>
         </Border>
         <TextBlock x:Name="Tit" FontSize="17" FontWeight="SemiBold" Foreground="#E8C989" VerticalAlignment="Center"/>
       </StackPanel>
@@ -257,12 +257,76 @@ function Confirmar($titulo, $texto, $sim, $nao) {
 </Window>
 "@
     $d = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $dx))
-    $d.Owner = $win
+    if ($win.IsVisible) { $d.Owner = $win } else { $d.WindowStartupLocation = 'CenterScreen'; $d.Topmost = $true }
+    $d.FindName('Ico').Text = [string][char]$icone
     $d.FindName('Tit').Text = $titulo; $d.FindName('Txt').Text = $texto
     $d.FindName('Sim').Content = $sim; $d.FindName('Nao').Content = $nao
     $d.FindName('Sim').Add_Click({ $d.DialogResult = $true })
     $d.Add_MouseLeftButtonDown({ $d.DragMove() })
     [bool]$d.ShowDialog()
+}
+
+# ---------- Atualizacao do Genshin ----------
+# Versao instalada: config.ini da pasta do jogo. Versao atual: API publica do launcher da HoYoverse.
+$epicApp = '41869934302e4b8cafac2d3c0e7c293d'   # AppName do Genshin na Epic
+function Versao-Local {
+    $jogo = Split-Path -Parent (Ler-Cfg).GamePath
+    $linha = Get-Content (Join-Path $jogo 'config.ini') | Where-Object { $_ -match '^game_version=' } | Select-Object -First 1
+    if ($linha) { $linha.Split('=')[1].Trim() }
+}
+function Versao-Servidor {
+    if ($env:GUF_REMOTA) { return $env:GUF_REMOTA }
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    $url = 'https://sg-hyp-api.hoyoverse.com/hyp/hyp-connect/api/getGameBranches?launcher_id=VYTpXlbWo8&game_ids[]=gopR6Cufr3'
+    $r = Invoke-RestMethod $url -TimeoutSec 6
+    $r.data.game_branches[0].main.tag
+}
+# Devolve $true se pode seguir para o jogo.
+function Checar-Atualizacao {
+    $ui.TxtStatus.Foreground = B '#B8B0D8'; $ui.TxtStatus.Text = 'Verificando atualização...'
+    $ui.BtnJogar.Content = 'Verificando...'
+    $win.Dispatcher.Invoke([action]{}, 'Background')
+    try { $local = Versao-Local; $nova = Versao-Servidor } catch { $nova = $null }
+    if (-not $local -or -not $nova -or [version]$nova -le [version]$local) { return $true }
+    $sim = Confirmar "Atualização $nova" "Você tem a $local. O Genshin só abre atualizado: a atualização é baixada no launcher da HoYoverse, pela Epic." 'Atualizar' 'Agora não' 0xE896
+    $ui.BtnJogar.Content = "Jogar a $([int]$ui.SlFps.Value) FPS"
+    if ($sim) {
+        Start-Process "com.epicgames.launcher://apps/$($epicApp)?action=launch&silent=true"
+        Log "Atualização $nova aberta no launcher"
+        $ui.TxtStatus.Text = 'Termine a atualização no launcher e clique em Jogar.'; $ui.TxtStatus.Foreground = B '#E8C989'
+        Mostrar-Hist
+    } else {
+        $ui.TxtStatus.Text = "Partida cancelada: o Genshin precisa da $nova."
+    }
+    return $false
+}
+
+# ---------- Bandeja do sistema ----------
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+$tray = New-Object System.Windows.Forms.NotifyIcon
+$tray.Text = 'Genshin Unlocker FPS'
+$tray.Icon = if (Test-Path $unlocker) { [Drawing.Icon]::ExtractAssociatedIcon($unlocker) } else { [Drawing.SystemIcons]::Application }
+$menu = New-Object System.Windows.Forms.ContextMenuStrip
+$null = $menu.Items.Add('Abrir', $null, { Mostrar-Janela })
+$null = $menu.Items.Add('Sair', $null, { $script:saindo = $true; $win.Close() })
+$menu.Items[0].Font = New-Object Drawing.Font($menu.Items[0].Font, [Drawing.FontStyle]::Bold)
+$tray.ContextMenuStrip = $menu
+$tray.Add_MouseClick({ param($s, $e) if ($e.Button -eq 'Left') { Mostrar-Janela } })
+$script:avisouBandeja = $false
+
+function Mostrar-Janela {
+    $tray.Visible = $false
+    $win.Show(); $win.WindowState = 'Normal'; $win.Activate() | Out-Null
+}
+function Esconder-Janela {
+    $win.Hide(); $tray.Visible = $true
+    if (-not $script:avisouBandeja) {
+        $tray.ShowBalloonTip(3000, 'Genshin Unlocker FPS', 'Continua rodando aqui na bandeja.', 'Info')
+        $script:avisouBandeja = $true
+    }
+}
+function Avisar($titulo, $texto, $tipo = 'Info') {
+    if ($tray.Visible) { $tray.ShowBalloonTip(5000, $titulo, $texto, $tipo) }
 }
 
 $script:fase = 'parado'
@@ -308,15 +372,17 @@ function Religar {
     if ((Get-SAC) -eq 1) {
         $ui.TxtStatus.Text = 'Jogo fechado. Proteção ligada de novo.'; $ui.TxtStatus.Foreground = B '#7FE0A8'
         Log "Sessão encerrada · proteção religada"
+        Avisar 'Proteção religada' 'O Genshin fechou.'
     } else {
         $ui.TxtStatus.Text = 'A proteção não voltou! Religue em Segurança do Windows.'; $ui.TxtStatus.Foreground = B '#FF8FA3'
         Log "ATENÇÃO: proteção não religou"
+        Avisar 'A proteção não voltou!' 'Religue em Segurança do Windows.' 'Error'
     }
     Mostrar-Hist; Atualizar
 }
 
 $ui.Barra.Add_MouseLeftButtonDown({ $win.DragMove() })
-$ui.BtnMin.Add_Click({ $win.WindowState = 'Minimized' })
+$ui.BtnMin.Add_Click({ Esconder-Janela })
 $ui.BtnFechar.Add_Click({ $win.Close() })
 
 $ui.SlFps.Add_ValueChanged({
@@ -339,6 +405,7 @@ $ui.BtnJogar.Add_Click({
     if (-not (Test-Path $unlocker)) {
         $ui.TxtStatus.Text = 'unlockfps_nc.exe não está na pasta src.'; $ui.TxtStatus.Foreground = B '#FF8FA3'; return
     }
+    if (-not (Checar-Atualizacao)) { return }
     $ui.BtnJogar.IsEnabled = $false; $ui.SlFps.IsEnabled = $false
     $ui.BtnJogar.Content = 'Abrindo...'
     $ui.TxtStatus.Foreground = B '#B8B0D8'; $ui.TxtStatus.Text = 'Desligando a proteção...'
@@ -373,10 +440,11 @@ $timer.Add_Tick({
 $win.Add_Closing({
     param($s, $e)
     if ($script:fase -in 'esperando', 'jogando') {
-        if (-not (Confirmar 'Sair do app?' 'O jogo ainda está em uso. Se sair agora, a proteção é religada na hora.' 'Sair' 'Voltar')) { $e.Cancel = $true; return }
+        if (-not (Confirmar 'Sair do app?' 'O jogo ainda está em uso. Se sair agora, a proteção é religada na hora.' 'Sair' 'Voltar')) { $e.Cancel = $true; $script:saindo = $false; return }
         Religar
     }
 })
+$win.Add_Closed({ $tray.Visible = $false; $tray.Dispose() })
 
 $ui.SlFps.Value = [int](Ler-Cfg).FPSTarget
 $ui.TxtFps.Text = "$([int]$ui.SlFps.Value)"
@@ -392,4 +460,7 @@ if ($env:GUF_SHOT) {
         $fs = [IO.File]::Create($env:GUF_SHOT); $enc.Save($fs); $fs.Close(); $win.Close()
     })
 }
-[void]$win.ShowDialog()
+# Application.Run em vez de ShowDialog: esconder a janela nao encerra o app.
+$app = New-Object Windows.Application
+$app.ShutdownMode = 'OnMainWindowClose'
+[void]$app.Run($win)
