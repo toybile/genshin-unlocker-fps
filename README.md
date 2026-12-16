@@ -4,16 +4,16 @@ Um app para jogar Genshin Impact acima de 120 FPS com o
 [genshin-fps-unlock](https://github.com/34736384/genshin-fps-unlock) sem
 precisar mexer na proteção do Windows na mão a cada partida.
 
-Ao clicar em **Jogar**, o app:
+O app fica em inglês. Ao clicar em **Play**, ele:
 
 1. desliga o **Controle Inteligente de Aplicativos** (Smart App Control) do Windows;
 2. abre o FPS Unlocker, que abre o Genshin com o FPS escolhido;
-3. espera o jogo fechar (ou o botão **Fechar o jogo**);
+3. espera o jogo fechar (ou o botão **Close the game**);
 4. fecha o Unlocker e **religa a proteção**, confirmando na tela se ela voltou mesmo.
 
 ## Telas
 
-| Pronto para jogar | Durante a partida | Partida encerrada |
+| Pronto para jogar (Recent sessions aberto) | Durante a partida | Partida encerrada |
 |---|---|---|
 | <img src="docs/1-inicio.png" width="260"> | <img src="docs/2-jogando.png" width="260"> | <img src="docs/3-fim.png" width="260"> |
 
@@ -35,8 +35,8 @@ ganha uma bolinha verde (na barra e na bandeja) e aparece um balão do Windows.
 O app tem ícone próprio (raio dourado em fundo roxo), para não confundir com o FPS Unlocker,
 que usa a Paimon. Para gerar de novo os ícones: `tools/gerar-icone.ps1`.
 
-- **Durante a partida**, o botão vira **Fechar o jogo**: fecha o Genshin e religa a proteção.
-- **Proteção ficou desligada** aparece se o app foi fechado à força no meio de uma partida.
+- **Durante a partida**, o botão vira **Close the game**: fecha o Genshin e religa a proteção.
+- **Turn protection on** aparece se o app foi fechado à força no meio de uma partida.
 
 ## Por que isso existe
 
@@ -78,7 +78,7 @@ Por isso o app pede permissão de administrador ao abrir.
   abra outros programas desconhecidos durante a partida.
 - Se o app for fechado à força (ou o PC desligar) no meio da partida, a
   proteção pode ficar desligada. Ao abrir de novo, o app avisa e o botão vira
-  **Religar proteção**. Também dá para religar em Segurança do Windows →
+  **Turn protection on**. Também dá para religar em Segurança do Windows →
   Controle de aplicativos e navegador.
 - Em algumas versões do Windows 11, o Controle Inteligente desligado não pode
   ser religado sem reinstalar o sistema. Este app foi testado no Windows 11
@@ -110,22 +110,26 @@ conhecidos de banimento por ele, mas o risco é de quem usa.
 
 - Escolha o FPS no seletor (de 60 a 360, de 1 em 1). O valor é gravado em
   `src/fps_config.json`.
-- Clique em **Jogar**. Antes de tudo, o app compara a versão instalada (`config.ini`
+- Clique em **Play**. Antes de tudo, o app compara a versão instalada (`config.ini`
   da pasta do jogo) com a versão atual no servidor público da HoYoverse. Se houver
   atualização, a tela mostra as duas versões e pergunta se você quer baixar:
-  - **Atualizar** abre o launcher da HoYoverse pela Epic, onde fica o botão de
+  - **Update** abre o launcher da HoYoverse pela Epic, onde fica o botão de
     atualizar, e passa para a tela de espera. A proteção do Windows continua ligada
-    durante o download. Nela, **Esperar na bandeja** esconde o app e **Cancelar** para
-    de esperar. Quando termina, **Jogar agora** abre o jogo e **Depois** volta ao início.
-  - **Agora não** cancela a partida, porque o Genshin não abre desatualizado.
+    durante o download. Nela, **Notify me when done** esconde o app na bandeja e **Cancel** para
+    de esperar. Quando termina, **Play now** abre o jogo e **Later** volta ao início.
+  - **Not now** cancela a partida, porque o Genshin não abre desatualizado.
   - Sem internet, a checagem é pulada e o jogo abre normalmente.
 - As etapas Abrir → Jogando → Fechar acendem conforme a partida.
 - O botão **—** esconde o app na bandeja do sistema (setinha **^** da barra de
   tarefas). Ele continua acompanhando o jogo e avisa num balão quando religa a
-  proteção. Clique no ícone para reabrir; com o botão direito há **Abrir** e **Sair**.
+  proteção. Clique no ícone para reabrir; com o botão direito há **Open** e **Exit**.
   O **×** encerra o app.
-- Para sair, feche o jogo normalmente ou clique em **Fechar o jogo**.
-- O quadro **Últimas sessões** mostra o histórico, salvo em `src/historico.log`
+- Para sair, feche o jogo normalmente ou clique em **Close the game**.
+- Passe o mouse nos selos do topo para ver o que cada um significa: o de proteção
+  explica que é o **Smart App Control**, se está ligado ou desligado, onde fica no
+  Windows e o valor no registro; o do jogo diz se o `GenshinImpact.exe` está aberto.
+- **Recent sessions** é recolhível: clique na barra para abrir ou fechar. O app lembra
+  a escolha (em `src/ui_estado.txt`). O histórico fica salvo em `src/historico.log`
   (fora do repositório).
 
 ## Arquivos

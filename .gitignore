@@ -7,3 +7,4 @@ src/historico.log
 
 # Atalho gerado por criar-atalho.ps1 (caminhos desta maquina)
 *.lnk
+src/ui_estado.txt
