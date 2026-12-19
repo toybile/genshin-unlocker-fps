@@ -30,7 +30,8 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
     <SolidColorBrush x:Key="T0" Color="#FFFFFF"/><SolidColorBrush x:Key="T1" Color="#D0D0D8"/><SolidColorBrush x:Key="T2" Color="#B4B4BE"/>
     <SolidColorBrush x:Key="T3" Color="#8E8E98"/><SolidColorBrush x:Key="T4" Color="#707080"/>
     <SolidColorBrush x:Key="Fundo" Color="#17171C"/><SolidColorBrush x:Key="Quadro" Color="#202027"/><SolidColorBrush x:Key="QuadroBorda" Color="#1AFFFFFF"/>
-    <SolidColorBrush x:Key="Linha" Color="#2E2E36"/><SolidColorBrush x:Key="Botao" Color="#26FFFFFF"/><SolidColorBrush x:Key="BotaoLuz" Color="#33FFFFFF"/>
+    <SolidColorBrush x:Key="Linha" Color="#2E2E36"/><SolidColorBrush x:Key="Botao" Color="#66000000"/><SolidColorBrush x:Key="BotaoLuz" Color="#33FFFFFF"/>
+    <SolidColorBrush x:Key="AcentoTexto" Color="#E8C989"/><SolidColorBrush x:Key="OkTexto" Color="#7FE0A8"/><SolidColorBrush x:Key="OkFundo" Color="#1B3A2E"/><SolidColorBrush x:Key="ErroTexto" Color="#FF8FA3"/><SolidColorBrush x:Key="ErroFundo" Color="#3D1F2B"/>
     <SolidColorBrush x:Key="Dica" Color="#F21C1C22"/><SolidColorBrush x:Key="DicaBorda" Color="#40FFFFFF"/>
     <Style x:Key="Vidro" TargetType="Border">
       <Setter Property="Background" Value="{DynamicResource Quadro}"/>
@@ -114,6 +115,52 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
       </Setter>
     </Style>
     <!-- Botoes grandes (pilula): brilho e leve aumento no hover, afunda no clique -->
+    <!-- Play em bloco: quadradinho escuro com o icone + texto com o FPS -->
+    <Style x:Key="Bloco" TargetType="Button">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Foreground" Value="#1E1A12"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="b" CornerRadius="14" Background="{DynamicResource Acento}" Padding="5,5,18,5" RenderTransformOrigin="0.5,0.5">
+              <Border.RenderTransform><ScaleTransform/></Border.RenderTransform>
+              <Grid>
+                <Border CornerRadius="10" IsHitTestVisible="False" Margin="-5,-5,-18,-5">
+                  <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#40FFFFFF" Offset="0"/><GradientStop Color="#00FFFFFF" Offset="0.6"/></LinearGradientBrush></Border.Background>
+                </Border>
+                <Border x:Name="luz" CornerRadius="10" Background="#FFFFFF" Opacity="0" Margin="-5,-5,-18,-5"/>
+                <StackPanel Orientation="Horizontal">
+                  <Border x:Name="tile" Width="34" Height="34" CornerRadius="10" Background="#1E1A12" RenderTransformOrigin="0.5,0.5">
+                    <Border.RenderTransform><ScaleTransform/></Border.RenderTransform>
+                    <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource AcentoTexto}" Text="{TemplateBinding Tag}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  </Border>
+                  <ContentPresenter VerticalAlignment="Center" Margin="12,0,0,0"/>
+                </StackPanel>
+              </Grid>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Trigger.EnterActions><BeginStoryboard><Storyboard>
+                  <DoubleAnimation Storyboard.TargetName="luz" Storyboard.TargetProperty="Opacity" To="0.16" Duration="0:0:0.2"/>
+                  <DoubleAnimation Storyboard.TargetName="tile" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.1" Duration="0:0:0.2"/>
+                  <DoubleAnimation Storyboard.TargetName="tile" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.1" Duration="0:0:0.2"/>
+                </Storyboard></BeginStoryboard></Trigger.EnterActions>
+                <Trigger.ExitActions><BeginStoryboard><Storyboard>
+                  <DoubleAnimation Storyboard.TargetName="luz" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.3"/>
+                  <DoubleAnimation Storyboard.TargetName="tile" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.3"/>
+                  <DoubleAnimation Storyboard.TargetName="tile" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.3"/>
+                </Storyboard></BeginStoryboard></Trigger.ExitActions>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="b" Property="RenderTransform"><Setter.Value><ScaleTransform ScaleX="0.97" ScaleY="0.97"/></Setter.Value></Setter>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Opacity" Value="0.55"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
     <Style x:Key="Pilula" TargetType="Button">
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Background" Value="{DynamicResource Acento}"/>
@@ -343,15 +390,15 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
         <!-- Topo: arte da Paimon, nome do elemento gigante e apagado, FPS em destaque -->
         <Grid x:Name="Barra" Height="176" Background="Transparent">
           <Rectangle Fill="{DynamicResource Acento}" Opacity="0.10"/>
-          <TextBlock x:Name="TxtElem" Text="GEO" FontSize="120" FontWeight="Black" Foreground="{DynamicResource Acento}" Opacity="0.13"
+          <TextBlock x:Name="TxtElem" Text="GEO" FontSize="120" FontWeight="Black" Foreground="{DynamicResource AcentoTexto}" Opacity="0.13"
                      Margin="-6,-14,0,0" IsHitTestVisible="False"/>
-          <Grid x:Name="Medalhao" Width="200" Height="200" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,-4,-14" ToolTip="Genshin Unlocker FPS" IsHitTestVisible="False">
-            <Ellipse Fill="{DynamicResource Acento}" Opacity="0.55" Margin="40"><Ellipse.Effect><BlurEffect Radius="60"/></Ellipse.Effect></Ellipse>
-            <Image x:Name="Arte" Width="176" Height="176" Stretch="UniformToFill">
+          <Grid x:Name="Medalhao" Width="230" HorizontalAlignment="Right" ToolTip="Genshin Unlocker FPS" IsHitTestVisible="False">
+            <Grid.OpacityMask>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#00000000" Offset="0"/><GradientStop Color="#FF000000" Offset="0.5"/></LinearGradientBrush>
+            </Grid.OpacityMask>
+            <Image x:Name="Arte" Stretch="UniformToFill" VerticalAlignment="Top">
               <Image.OpacityMask>
-                <RadialGradientBrush GradientOrigin="0.5,0.45" Center="0.5,0.45" RadiusX="0.5" RadiusY="0.5">
-                  <GradientStop Color="#FF000000" Offset="0.45"/><GradientStop Color="#99000000" Offset="0.7"/><GradientStop Color="#00000000" Offset="1"/>
-                </RadialGradientBrush>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FF000000" Offset="0.55"/><GradientStop Color="#00000000" Offset="1"/></LinearGradientBrush>
               </Image.OpacityMask>
             </Image>
           </Grid>
@@ -364,11 +411,11 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
           <StackPanel x:Name="Pilula" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="22,0,0,18" MaxWidth="250">
             <StackPanel Orientation="Horizontal">
               <TextBlock x:Name="TxtFps" FontFamily="Consolas" FontSize="54" FontWeight="Bold" Foreground="{DynamicResource T0}"/>
-              <TextBlock Text=" FPS" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Acento}" VerticalAlignment="Bottom" Margin="0,0,0,11"/>
+              <TextBlock Text=" FPS" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource AcentoTexto}" VerticalAlignment="Bottom" Margin="0,0,0,11"/>
             </StackPanel>
             <TextBlock x:Name="TxtStatus" FontSize="12" Foreground="{DynamicResource T2}" TextTrimming="CharacterEllipsis" Margin="2,-4,0,12"
                        ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
-            <Button x:Name="BtnJogar" Style="{StaticResource Pilula}" Height="40" MinWidth="128" FontSize="14" HorizontalAlignment="Left" Tag="&#xE768;"/>
+            <Button x:Name="BtnJogar" Style="{StaticResource Bloco}" Height="44" MinWidth="150" FontSize="14" HorizontalAlignment="Left" Tag="&#xE768;"/>
           </StackPanel>
         </Grid>
 
@@ -389,7 +436,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
                     <ToolTip>
                       <StackPanel>
                         <StackPanel Orientation="Horizontal">
-                          <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEA18;" FontSize="13" Foreground="{DynamicResource Acento}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                          <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEA18;" FontSize="13" Foreground="{DynamicResource AcentoTexto}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                           <TextBlock Text="Smart App Control" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource T0}"/>
                         </StackPanel>
                         <TextBlock x:Name="TipSacEstado" FontWeight="SemiBold" Margin="0,8,0,0"/>
@@ -411,7 +458,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
                     <ToolTip>
                       <StackPanel>
                         <StackPanel Orientation="Horizontal">
-                          <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE7FC;" FontSize="13" Foreground="{DynamicResource Acento}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                          <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE7FC;" FontSize="13" Foreground="{DynamicResource AcentoTexto}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                           <TextBlock Text="Genshin Impact" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource T0}"/>
                         </StackPanel>
                         <TextBlock x:Name="TipJogoEstado" FontWeight="SemiBold" Margin="0,8,0,0"/>
@@ -435,15 +482,15 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
                   <Ellipse Stroke="{DynamicResource Linha}" StrokeThickness="5"/>
                   <Ellipse x:Name="Arco" Stroke="{DynamicResource Acento}" StrokeThickness="5" StrokeDashArray="8 26" StrokeDashCap="Round" RenderTransformOrigin="0.5,0.5"/>
                 </Grid>
-                <TextBlock Text="Checking for updates" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Acento}" HorizontalAlignment="Center" Margin="0,14,0,0"/>
+                <TextBlock Text="Checking for updates" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource AcentoTexto}" HorizontalAlignment="Center" Margin="0,14,0,0"/>
                 <TextBlock x:Name="TxtChecando" FontSize="12" Foreground="{DynamicResource T3}" HorizontalAlignment="Center" Margin="0,4,0,0"/>
               </StackPanel>
 
               <StackPanel x:Name="TelaAtualizar" Visibility="Collapsed" VerticalAlignment="Center">
                 <Border Width="44" Height="44" CornerRadius="22" Background="{DynamicResource BotaoLuz}">
-                  <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE896;" FontSize="18" Foreground="{DynamicResource Acento}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE896;" FontSize="18" Foreground="{DynamicResource AcentoTexto}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
-                <TextBlock Text="Update available" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Acento}" HorizontalAlignment="Center" Margin="0,10,0,0"/>
+                <TextBlock Text="Update available" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource AcentoTexto}" HorizontalAlignment="Center" Margin="0,10,0,0"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,6,0,0">
                   <TextBlock x:Name="TxtVerAtual" FontSize="28" FontWeight="SemiBold" Foreground="{DynamicResource T3}"/>
                   <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE72A;" FontSize="16" Foreground="{DynamicResource T3}" VerticalAlignment="Center" Margin="14,4,14,0"/>
@@ -457,7 +504,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
                 <Border Width="44" Height="44" CornerRadius="22" Background="{DynamicResource Linha}">
                   <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE896;" FontSize="18" Foreground="{DynamicResource T1}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
-                <TextBlock Text="Updating in the launcher" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Acento}" HorizontalAlignment="Center" Margin="0,10,0,0"/>
+                <TextBlock Text="Updating in the launcher" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource AcentoTexto}" HorizontalAlignment="Center" Margin="0,10,0,0"/>
                 <Grid Height="6" Margin="10,16,10,0" ClipToBounds="True">
                   <Border CornerRadius="3" Background="{DynamicResource Linha}"/>
                   <Border x:Name="Faixa" Width="110" CornerRadius="3" Background="{DynamicResource Acento}" HorizontalAlignment="Left"/>
@@ -537,7 +584,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
                   <StackPanel x:Name="HistConteudo" Margin="16,0,16,12" VerticalAlignment="Top">
                     <Grid>
                       <TextBlock Text="Hours played · last 7 days" FontSize="11" Foreground="{DynamicResource T3}"/>
-                      <TextBlock x:Name="TxtGrafico" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Acento}" HorizontalAlignment="Right"/>
+                      <TextBlock x:Name="TxtGrafico" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AcentoTexto}" HorizontalAlignment="Right"/>
                     </Grid>
                     <Grid x:Name="Grafico" Height="78" Margin="0,8,0,12"/>
                     <TextBlock x:Name="TxtHist" FontFamily="Consolas" FontSize="11" Foreground="{DynamicResource T1}" LineHeight="17"/>
@@ -565,7 +612,7 @@ function B($c) { $conv.ConvertFromString($c) }
 $png = Join-Path $src 'icone.png'
 if (Test-Path $png) {
     $img = New-Object Windows.Media.Imaging.BitmapImage([Uri]$png)
-    $ui.Arte.Source = New-Object Windows.Media.Imaging.CroppedBitmap($img, (New-Object Windows.Int32Rect(40, 0, 176, 176)))   # rosto da Paimon
+    $ui.Arte.Source = $img   # Paimon inteira, esmaecendo para a esquerda e para baixo
 }
 # Icone proprio do app (raio dourado), diferente do da Paimon usado pelo Unlocker
 $appPng = Join-Path $src 'app.png'
@@ -706,6 +753,7 @@ function Aplicar-Tema($nome, [bool]$salvar = $true) {
     $script:tema = $nome; $script:corTema = $temas[$nome]
     $win.Resources['Acento'] = B $script:corTema
     $ui.TxtElem.Text = "$nome".ToUpper()
+    if (Get-Command Ajustar-AcentoTexto -ErrorAction SilentlyContinue) { Ajustar-AcentoTexto }
     foreach ($b in $ui.Temas.Children) { $b.Tag = if ($b.ToolTip -eq $nome) { 'on' } else { $null } }
     if ($salvar) { Salvar-Estado 'tema' $nome }
     if ($script:pronto) { $script:etapaAnt = $null; Atualizar }
@@ -794,7 +842,7 @@ function Desenhar-Grafico {
         $col = New-Object Windows.Controls.DockPanel; [Windows.Controls.Grid]::SetColumn($col, $i); $col.Background = B '#00000000'
         $rot = New-Object Windows.Controls.TextBlock
         $rot.Text = $d.ToString('ddd', $enUS); $rot.FontSize = 10; $rot.HorizontalAlignment = 'Center'; $rot.Margin = '0,4,0,0'
-        if ($d -eq $hoje) { $rot.SetResourceReference([Windows.Controls.TextBlock]::ForegroundProperty, 'Acento'); $rot.FontWeight = 'SemiBold' } else { $rot.Foreground = $win.Resources['T3'] }
+        if ($d -eq $hoje) { $rot.SetResourceReference([Windows.Controls.TextBlock]::ForegroundProperty, 'AcentoTexto'); $rot.FontWeight = 'SemiBold' } else { $rot.Foreground = $win.Resources['T3'] }
         [Windows.Controls.DockPanel]::SetDock($rot, 'Bottom'); [void]$col.Children.Add($rot)
         $bar = New-Object Windows.Controls.Border
         $bar.Width = 12; $bar.CornerRadius = '6'; $bar.VerticalAlignment = 'Bottom'; $bar.HorizontalAlignment = 'Center'
@@ -924,7 +972,7 @@ function Ir($t) {
     $sec = @{ atualizar = 'Not now'; baixando = 'Cancel'; pronto = 'Later' }[$t]
     if ($sec) { $ui.BtnSec.Content = $sec; $ui.BtnSec.Visibility = 'Visible' } else { $ui.BtnSec.Visibility = 'Collapsed' }
     switch ($t) {
-        'inicio'    { $ui.BtnJogar.Content = "Play"; $ui.BtnJogar.Tag = [string][char]0xE768 }
+        'inicio'    { $ui.BtnJogar.Content = "Play  ·  $([int]$ui.SlFps.Value)"; $ui.BtnJogar.Tag = [string][char]0xE768 }
         'checando'  { $ui.BtnJogar.Content = 'Checking...'; $ui.BtnJogar.Tag = [string][char]0xE721 }
         'atualizar' { $ui.BtnJogar.Content = 'Update'; $ui.BtnJogar.Tag = [string][char]0xE896 }
         'baixando'  { $ui.BtnJogar.Content = 'Notify me when done'; $ui.BtnJogar.Tag = [string][char]0xEA8F }
@@ -1097,33 +1145,33 @@ function Etapas {
 function Atualizar {
     $sac = Get-SAC
     if ($sac -eq 0) {
-        $ui.SeloSac.Background = B '#3D1F2B'; $ui.TxtSac.Text = 'Protection off'
-        $ui.TxtSac.Foreground = B '#FF8FA3'; $ui.IcoSac.Foreground = B '#FF8FA3'
+        $ui.SeloSac.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'ErroFundo'); $ui.TxtSac.Text = 'Protection off'
+        $ui.TxtSac.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'ErroTexto'); $ui.IcoSac.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'ErroTexto')
     } else {
-        $ui.SeloSac.Background = B '#1B3A2E'; $ui.TxtSac.Text = 'Protection on'
-        $ui.TxtSac.Foreground = B '#7FE0A8'; $ui.IcoSac.Foreground = B '#7FE0A8'
+        $ui.SeloSac.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'OkFundo'); $ui.TxtSac.Text = 'Protection on'
+        $ui.TxtSac.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'OkTexto'); $ui.IcoSac.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'OkTexto')
     }
     if (Jogo-Aberto) {
         $ui.SeloJogo.Background = B '#3A3018'; $ui.TxtJogo.Text = 'Genshin running'
-        $ui.TxtJogo.Foreground = (Acento); $ui.IcoJogo.Foreground = (Acento)
+        $ui.TxtJogo.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'AcentoTexto'); $ui.IcoJogo.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'AcentoTexto')
     } else {
         $ui.SeloJogo.Background = B '#26FFFFFF'; $ui.TxtJogo.Text = 'Genshin closed'
-        $ui.TxtJogo.Foreground = $win.Resources['T1']; $ui.IcoJogo.Foreground = $win.Resources['T1']
+        $ui.TxtJogo.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'T1'); $ui.IcoJogo.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'T1')
     }
     # dicas dos selos
     if ($sac -eq 0) {
-        $ui.TipSacEstado.Text = 'Off'; $ui.TipSacEstado.Foreground = B '#FF8FA3'
+        $ui.TipSacEstado.Text = 'Off'; $ui.TipSacEstado.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'ErroTexto')
         $ui.TipSacTxt.Text = 'Turned off so the FPS Unlocker can run. This app turns it back on as soon as Genshin closes.'
     } else {
-        $ui.TipSacEstado.Text = 'On'; $ui.TipSacEstado.Foreground = B '#7FE0A8'
+        $ui.TipSacEstado.Text = 'On'; $ui.TipSacEstado.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'OkTexto')
         $ui.TipSacTxt.Text = 'Windows blocks apps without a known signature, including the FPS Unlocker. This app turns it off only while you play.'
     }
     $ui.TipSacReg.Text = "VerifiedAndReputablePolicyState = $sac"
     if (Jogo-Aberto) {
-        $ui.TipJogoEstado.Text = 'Running'; $ui.TipJogoEstado.Foreground = (Acento)
+        $ui.TipJogoEstado.Text = 'Running'; $ui.TipJogoEstado.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'AcentoTexto')
         $ui.TipJogoTxt.Text = "GenshinImpact.exe is open, capped at $([int]$ui.SlFps.Value) FPS by the Unlocker."
     } else {
-        $ui.TipJogoEstado.Text = 'Closed'; $ui.TipJogoEstado.Foreground = $win.Resources['T1']
+        $ui.TipJogoEstado.Text = 'Closed'; $ui.TipJogoEstado.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'T1')
         $ui.TipJogoTxt.Text = 'GenshinImpact.exe is not running. Click Play to launch it through the FPS Unlocker.'
     }
     # selo pula quando o estado muda
@@ -1142,13 +1190,13 @@ function Religar {
     Set-SAC 1
     $script:fase = 'fim'
     $ui.BtnJogar.IsEnabled = $true; $ui.SlFps.IsEnabled = $true
-    $ui.BtnJogar.Content = "Play"; $ui.BtnJogar.Tag = [string][char]0xE768
+    $ui.BtnJogar.Content = "Play  ·  $([int]$ui.SlFps.Value)"; $ui.BtnJogar.Tag = [string][char]0xE768
     if ((Get-SAC) -eq 1) {
-        $ui.TxtStatus.Text = 'Game closed. Protection is back on.'; $ui.TxtStatus.Foreground = B '#7FE0A8'
+        $ui.TxtStatus.Text = 'Game closed. Protection is back on.'; $ui.TxtStatus.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'OkTexto')
         Log "Session ended · protection back on"
         Avisar 'Protection back on' 'Genshin was closed.'
     } else {
-        $ui.TxtStatus.Text = 'Protection did not come back! Turn it on in Windows Security.'; $ui.TxtStatus.Foreground = B '#FF8FA3'
+        $ui.TxtStatus.Text = 'Protection did not come back! Turn it on in Windows Security.'; $ui.TxtStatus.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'ErroTexto')
         Log "WARNING: protection did not turn back on"
         Avisar 'Protection did not come back!' 'Turn it on in Windows Security.' 'Error'
     }
@@ -1167,7 +1215,7 @@ $ui.SlFps.Add_ValueChanged({
     $v = [int]$ui.SlFps.Value
     if ($script:pronto -and $ui.TxtFps.Text -ne "$v") { Pulsar $ui.TxtFps 1.06 }
     $ui.TxtFps.Text = "$v"
-    if ($script:tela -eq 'inicio' -and $ui.BtnJogar.Content -ne 'Turn protection on') { $ui.BtnJogar.Content = "Play" }
+    if ($script:tela -eq 'inicio' -and $ui.BtnJogar.Content -ne 'Turn protection on') { $ui.BtnJogar.Content = "Play  ·  $v" }
     Marcar-Chip
     if ($script:pronto) { Salvar-Fps $v }
 })
@@ -1189,7 +1237,7 @@ $ui.BtnJogar.Add_Click({
         Religar; return
     }
     if (-not (Test-Path $unlocker)) {
-        $ui.TxtStatus.Text = 'unlockfps_nc.exe is not in the src folder.'; $ui.TxtStatus.Foreground = B '#FF8FA3'; return
+        $ui.TxtStatus.Text = 'unlockfps_nc.exe is not in the src folder.'; $ui.TxtStatus.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'ErroTexto'); return
     }
     Iniciar-Checagem
 })
@@ -1197,9 +1245,9 @@ $ui.BtnJogar.Add_Click({
 # Botao da esquerda: Agora nao / Cancelar / Depois
 $ui.BtnSec.Add_Click({
     switch ($script:tela) {
-        'atualizar' { Ir 'inicio'; $ui.TxtStatus.Foreground = $win.Resources['T2']; $ui.TxtStatus.Text = "Launch canceled: Genshin needs $($script:nova)." }
-        'baixando'  { Ir 'inicio'; $ui.TxtStatus.Foreground = $win.Resources['T2']; $ui.TxtStatus.Text = 'Stopped waiting for the update. Click Play to check again.' }
-        'pronto'    { Sair-Pronto; Ir 'inicio'; $ui.TxtStatus.Foreground = B '#7FE0A8'; $ui.TxtStatus.Text = "Genshin $($script:nova) is ready to play." }
+        'atualizar' { Ir 'inicio'; $ui.TxtStatus.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'T2'); $ui.TxtStatus.Text = "Launch canceled: Genshin needs $($script:nova)." }
+        'baixando'  { Ir 'inicio'; $ui.TxtStatus.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'T2'); $ui.TxtStatus.Text = 'Stopped waiting for the update. Click Play to check again.' }
+        'pronto'    { Sair-Pronto; Ir 'inicio'; $ui.TxtStatus.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'OkTexto'); $ui.TxtStatus.Text = "Genshin $($script:nova) is ready to play." }
     }
     Atualizar
 })
@@ -1207,7 +1255,7 @@ $ui.BtnSec.Add_Click({
 function Comecar-Jogo {
     $ui.BtnJogar.IsEnabled = $false; $ui.SlFps.IsEnabled = $false
     $ui.BtnJogar.Content = 'Launching...'
-    $ui.TxtStatus.Foreground = $win.Resources['T2']; $ui.TxtStatus.Text = 'Turning protection off...'
+    $ui.TxtStatus.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'T2'); $ui.TxtStatus.Text = 'Turning protection off...'
     Set-SAC 0
     Log "Session started at $([int]$ui.SlFps.Value) FPS"
     if (-not $env:GUF_PREVIEW) { Start-Process -FilePath $unlocker -WorkingDirectory $src }
@@ -1227,7 +1275,7 @@ $timer.Add_Tick({
         $ui.BtnJogar.Tag = [string][char]0xE8BB
         $ui.BtnJogar.IsEnabled = $true
         $ui.TxtStatus.Text = 'Have fun! Protection comes back when Genshin closes.'
-        $ui.TxtStatus.Foreground = (Acento)
+        $ui.TxtStatus.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'AcentoTexto')
     }
     elseif ($script:fase -eq 'esperando' -and -not (Get-Process unlockfps_nc)) {
         Religar
@@ -1248,21 +1296,30 @@ $win.Add_Closed({ $tray.Visible = $false; $tray.Dispose() })
 
 $ui.SlFps.Value = [int](Ler-Cfg).FPSTarget
 $ui.TxtFps.Text = "$([int]$ui.SlFps.Value)"
-$ui.BtnJogar.Content = "Play"
+$ui.BtnJogar.Content = "Play  ·  $([int]$ui.SlFps.Value)"
 $ui.TxtStatus.Text = 'Ready to play.'
 Aplicar-Tema $script:estado['tema'] $false
 # ---------- Claro / escuro: segue o Windows ate a pessoa escolher no botao sol/lua ----------
 $modos = @{
-    escuro = @{ T0='#FFFFFF'; T1='#D0D0D8'; T2='#B4B4BE'; T3='#8E8E98'; T4='#707080'; Fundo='#17171C'; Quadro='#202027'; QuadroBorda='#1AFFFFFF'; Linha='#2E2E36'; Botao='#26FFFFFF'; BotaoLuz='#33FFFFFF'; Dica='#F21C1C22'; DicaBorda='#40FFFFFF' }
-    claro  = @{ T0='#1E1A12'; T1='#3A3222'; T2='#5A503C'; T3='#857A62'; T4='#A0957C'; Fundo='#FAF6EC'; Quadro='#FFFFFF'; QuadroBorda='#1F5A4A2A'; Linha='#E4DAC4'; Botao='#145A4A2A'; BotaoLuz='#225A4A2A'; Dica='#F8FFFDF7'; DicaBorda='#335A4A2A' }
+    escuro = @{ T0='#FFFFFF'; T1='#D0D0D8'; T2='#B4B4BE'; T3='#8E8E98'; T4='#707080'; Fundo='#17171C'; Quadro='#202027'; QuadroBorda='#1AFFFFFF'; Linha='#2E2E36'; Botao='#66000000'; BotaoLuz='#33FFFFFF'; Dica='#F21C1C22'; DicaBorda='#40FFFFFF'; OkTexto='#7FE0A8'; OkFundo='#1B3A2E'; ErroTexto='#FF8FA3'; ErroFundo='#3D1F2B' }
+    claro  = @{ T0='#1E1A12'; T1='#3A3222'; T2='#5A503C'; T3='#6B6150'; T4='#857A62'; Fundo='#FAF6EC'; Quadro='#FFFFFF'; QuadroBorda='#1F5A4A2A'; Linha='#E4DAC4'; Botao='#99FFFFFF'; BotaoLuz='#225A4A2A'; Dica='#F8FFFDF7'; DicaBorda='#335A4A2A'; OkTexto='#17723F'; OkFundo='#D9F2E2'; ErroTexto='#B0263D'; ErroFundo='#FBE0E4' }
 }
 function Modo-Windows {
     try { if ((Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -ErrorAction Stop).AppsUseLightTheme -eq 1) { return 'claro' } } catch {}
     'escuro'
 }
+function Ajustar-AcentoTexto {
+    # no modo claro, textos na cor do elemento ficam mais escuros para ter contraste
+    $h = "$($script:corTema)".TrimStart('#')
+    if ($script:modo -eq 'claro' -and $h.Length -eq 6) {
+        $h = ('{0:X2}{1:X2}{2:X2}' -f ([int]([Convert]::ToInt32($h.Substring(0, 2), 16) * 0.5)), ([int]([Convert]::ToInt32($h.Substring(2, 2), 16) * 0.5)), ([int]([Convert]::ToInt32($h.Substring(4, 2), 16) * 0.5)))
+    }
+    $win.Resources['AcentoTexto'] = B "#$h"
+}
 function Aplicar-Modo($modo) {
     $script:modo = $modo
     foreach ($k in $modos[$modo].Keys) { $win.Resources[$k] = B $modos[$modo][$k] }
+    Ajustar-AcentoTexto
     if ($script:pronto) { Desenhar-Grafico; $script:etapaAnt = $null; Atualizar }
     $ui.BtnModo.Content = if ($modo -eq 'claro') { [char]0xE708 } else { [char]0xE706 }   # lua no claro, sol no escuro
     $ui.BtnModo.ToolTip = if ($modo -eq 'claro') { 'Switch to dark' } else { 'Switch to light' }
@@ -1295,11 +1352,11 @@ if ($env:GUF_SHOT) {
             switch -Wildcard ($env:GUF_TELA) {
                 'jogando' { Ir 'inicio'; $script:fase = 'jogando'; $ui.SlFps.IsEnabled = $false
                             $ui.BtnJogar.Content = 'Close the game'; $ui.BtnJogar.Tag = [string][char]0xE8BB
-                            $ui.TxtStatus.Text = 'Have fun! Protection comes back when Genshin closes.'; $ui.TxtStatus.Foreground = (Acento) }
-                'fim'     { Ir 'inicio'; $script:fase = 'fim'; $ui.TxtStatus.Text = 'Game closed. Protection is back on.'; $ui.TxtStatus.Foreground = B '#7FE0A8' }
+                            $ui.TxtStatus.Text = 'Have fun! Protection comes back when Genshin closes.'; $ui.TxtStatus.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'AcentoTexto') }
+                'fim'     { Ir 'inicio'; $script:fase = 'fim'; $ui.TxtStatus.Text = 'Game closed. Protection is back on.'; $ui.TxtStatus.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'OkTexto') }
                 'confirmar-*' { Ir 'inicio'; $script:fase = 'jogando'; $ui.SlFps.IsEnabled = $false
                             $ui.BtnJogar.Content = 'Close the game'; $ui.BtnJogar.Tag = [string][char]0xE8BB
-                            $ui.TxtStatus.Text = 'Have fun! Protection comes back when Genshin closes.'; $ui.TxtStatus.Foreground = (Acento) }
+                            $ui.TxtStatus.Text = 'Have fun! Protection comes back when Genshin closes.'; $ui.TxtStatus.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'AcentoTexto') }
                 'religar' { Ir 'inicio' }
                 default   { Ir $env:GUF_TELA }
             }
