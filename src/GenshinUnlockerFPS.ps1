@@ -27,8 +27,8 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
   <Window.Resources>
     <SolidColorBrush x:Key="Acento" Color="#E8C989"/>
     <Style x:Key="Vidro" TargetType="Border">
-      <Setter Property="Background" Value="#1AFFFFFF"/>
-      <Setter Property="BorderBrush" Value="#33FFFFFF"/>
+      <Setter Property="Background" Value="#141418"/>
+      <Setter Property="BorderBrush" Value="#14FFFFFF"/>
       <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="CornerRadius" Value="16"/>
     </Style>
@@ -166,8 +166,8 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
               </Trigger>
               <Trigger Property="IsEnabled" Value="False">
                 <Setter TargetName="off" Property="Opacity" Value="1"/>
-                <Setter TargetName="ico" Property="Foreground" Value="#B8B0D8"/>
-                <Setter TargetName="cp" Property="TextElement.Foreground" Value="#B8B0D8"/>
+                <Setter TargetName="ico" Property="Foreground" Value="#B0B0B8"/>
+                <Setter TargetName="cp" Property="TextElement.Foreground" Value="#B0B0B8"/>
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -203,7 +203,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
         <Setter.Value>
           <ControlTemplate TargetType="Slider">
             <Grid Height="22">
-              <Border Height="6" CornerRadius="3" Background="#3A3360" VerticalAlignment="Center"/>
+              <Border Height="6" CornerRadius="3" Background="#2A2A30" VerticalAlignment="Center"/>
               <Track x:Name="PART_Track">
                 <Track.DecreaseRepeatButton>
                   <RepeatButton Command="Slider.DecreaseLarge" Height="6">
@@ -258,7 +258,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
     <!-- Segmentos de FPS: texto sobre a pastilha que desliza -->
     <Style x:Key="Chip" TargetType="Button">
       <Setter Property="Cursor" Value="Hand"/>
-      <Setter Property="Foreground" Value="#C9C2E8"/>
+      <Setter Property="Foreground" Value="#C8C8D0"/>
       <Setter Property="FontSize" Value="12"/>
       <Setter Property="Template">
         <Setter.Value>
@@ -327,63 +327,43 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
     </Style>
   </Window.Resources>
 
-  <Border x:Name="Raiz" Background="Transparent">
+  <Border x:Name="Raiz" Background="#0B0B0D" CornerRadius="24">
     <Grid x:Name="Conteudo">
       <StackPanel>
-        <!-- Topo: medalhao da Paimon saindo da pilula -->
-        <Grid x:Name="Barra" Height="86" Background="Transparent">
-          <Border x:Name="Pilula" Height="58" CornerRadius="29" Margin="44,0,0,0" VerticalAlignment="Center" BorderBrush="#38FFFFFF" BorderThickness="1" Padding="44,0,10,0">
-            <Border.Background>
-              <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                <GradientStop Color="#D22E2260" Offset="0"/>
-                <GradientStop Color="#D8171235" Offset="1"/>
-              </LinearGradientBrush>
-            </Border.Background>
-            <Grid>
-              <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-              <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">
-                <StackPanel Orientation="Horizontal">
-                  <TextBlock x:Name="TxtFps" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource Acento}"/>
-                  <TextBlock Text=" FPS" FontSize="11" Foreground="#9A92C0" VerticalAlignment="Bottom" Margin="0,0,0,5"/>
-                </StackPanel>
-                <TextBlock x:Name="TxtStatus" FontSize="11" Foreground="#B8B0D8" TextTrimming="CharacterEllipsis" Margin="0,-3,0,0"
-                           ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
-              </StackPanel>
-              <Button x:Name="BtnJogar" Grid.Column="1" Style="{StaticResource Pilula}" Height="40" MinWidth="104" FontSize="14" VerticalAlignment="Center" Tag="&#xE768;"/>
-              <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,0,0">
-                <Button x:Name="BtnPainel" Style="{StaticResource BarraBtn}" FontFamily="Segoe MDL2 Assets" FontSize="9" Content="&#xE70D;" ToolTip="Show details"/>
-                <Button x:Name="BtnMin" Style="{StaticResource BarraBtn}" FontFamily="Segoe MDL2 Assets" FontSize="9" Content="&#xE921;" ToolTip="Hide to the system tray"/>
-                <Button x:Name="BtnFechar" Style="{StaticResource BarraBtn}" FontFamily="Segoe MDL2 Assets" FontSize="9" Content="&#xE8BB;" Tag="fechar" ToolTip="Exit"/>
-              </StackPanel>
-            </Grid>
-          </Border>
-          <Grid x:Name="Medalhao" Width="86" Height="86" HorizontalAlignment="Left" ToolTip="Genshin Unlocker FPS">
-            <Ellipse Fill="{DynamicResource Acento}" Opacity="0.45" Margin="5"><Ellipse.Effect><BlurEffect Radius="12"/></Ellipse.Effect></Ellipse>
-            <Ellipse Fill="#2B2152" Margin="7"/>
-            <Image x:Name="Arte" Width="64" Height="64" Stretch="UniformToFill">
-              <Image.Clip><EllipseGeometry Center="32,32" RadiusX="32" RadiusY="32"/></Image.Clip>
+        <!-- Topo: arte da Paimon, nome do elemento gigante e apagado, FPS em destaque -->
+        <Grid x:Name="Barra" Height="176" Background="Transparent" ClipToBounds="True">
+          <Rectangle Fill="{DynamicResource Acento}" Opacity="0.10"/>
+          <TextBlock x:Name="TxtElem" Text="GEO" FontSize="120" FontWeight="Black" Foreground="{DynamicResource Acento}" Opacity="0.13"
+                     Margin="-6,-14,0,0" IsHitTestVisible="False"/>
+          <Grid x:Name="Medalhao" Width="150" Height="150" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,28,6" ToolTip="Genshin Unlocker FPS">
+            <Ellipse Fill="{DynamicResource Acento}" Opacity="0.35" Margin="18"><Ellipse.Effect><BlurEffect Radius="40"/></Ellipse.Effect></Ellipse>
+            <Ellipse Width="128" Height="128" Fill="#0B0B0D"/>
+            <Image x:Name="Arte" Width="120" Height="120" Stretch="UniformToFill">
+              <Image.Clip><EllipseGeometry Center="60,60" RadiusX="60" RadiusY="60"/></Image.Clip>
             </Image>
-            <Ellipse Stroke="{DynamicResource Acento}" StrokeThickness="2.5" Margin="9"/>
+            <Ellipse Width="128" Height="128" Stroke="{DynamicResource Acento}" StrokeThickness="3"/>
           </Grid>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,10,0">
+            <Button x:Name="BtnPainel" Style="{StaticResource BarraBtn}" FontFamily="Segoe MDL2 Assets" FontSize="9" Content="&#xE70D;" ToolTip="Show details"/>
+            <Button x:Name="BtnMin" Style="{StaticResource BarraBtn}" FontFamily="Segoe MDL2 Assets" FontSize="9" Content="&#xE921;" ToolTip="Hide to the system tray"/>
+            <Button x:Name="BtnFechar" Style="{StaticResource BarraBtn}" FontFamily="Segoe MDL2 Assets" FontSize="9" Content="&#xE8BB;" Tag="fechar" ToolTip="Exit"/>
+          </StackPanel>
+          <StackPanel x:Name="Pilula" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="22,0,0,18" MaxWidth="250">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock x:Name="TxtFps" FontFamily="Consolas" FontSize="54" FontWeight="Bold" Foreground="#FFFFFF"/>
+              <TextBlock Text=" FPS" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Acento}" VerticalAlignment="Bottom" Margin="0,0,0,11"/>
+            </StackPanel>
+            <TextBlock x:Name="TxtStatus" FontSize="12" Foreground="#B0B0B8" TextTrimming="CharacterEllipsis" Margin="2,-4,0,12"
+                       ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+            <Button x:Name="BtnJogar" Style="{StaticResource Pilula}" Height="40" MinWidth="128" FontSize="14" HorizontalAlignment="Left" Tag="&#xE768;"/>
+          </StackPanel>
         </Grid>
 
         <!-- O painel: abre ao clicar na seta, e sozinho durante a atualizacao -->
         <Border x:Name="Painel" Height="0" Opacity="0" ClipToBounds="True">
-          <Border x:Name="Cartao" CornerRadius="26" Margin="0,6,0,0" BorderBrush="#38FFFFFF" BorderThickness="1" VerticalAlignment="Top">
-            <Border.Background>
-              <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                <GradientStop Color="#C02A1E5C" Offset="0"/>
-                <GradientStop Color="#C8140F2E" Offset="0.6"/>
-                <GradientStop Color="#D00D0A1F" Offset="1"/>
-              </LinearGradientBrush>
-            </Border.Background>
+          <Border x:Name="Cartao" Background="#0B0B0D" BorderBrush="#1AFFFFFF" BorderThickness="0,1,0,0" VerticalAlignment="Top">
           <Grid x:Name="CartaoGrid">
-            <Canvas IsHitTestVisible="False">
-              <Ellipse Width="220" Height="220" Canvas.Left="-90" Canvas.Top="-70" Fill="#7A4CFF" Opacity="0.35">
-                <Ellipse.Effect><BlurEffect Radius="110"/></Ellipse.Effect></Ellipse>
-              <Ellipse Width="220" Height="220" Canvas.Left="300" Canvas.Top="260" Fill="{DynamicResource Acento}" Opacity="0.18">
-                <Ellipse.Effect><BlurEffect Radius="120"/></Ellipse.Effect></Ellipse>
-            </Canvas>
+            
             <Canvas x:Name="Particulas" IsHitTestVisible="False"/>
           <StackPanel x:Name="PainelConteudo" Margin="18,16,18,18" VerticalAlignment="Top">
             <Grid>
@@ -399,9 +379,9 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
                         <TextBlock x:Name="TipSacEstado" FontWeight="SemiBold" Margin="0,8,0,0"/>
                         <TextBlock x:Name="TipSacTxt" TextWrapping="Wrap" Margin="0,4,0,0" LineHeight="17"/>
                         <Border Height="1" Background="#26FFFFFF" Margin="0,10,0,8"/>
-                        <TextBlock TextWrapping="Wrap" Foreground="#9A92C0" FontSize="11" LineHeight="16"
+                        <TextBlock TextWrapping="Wrap" Foreground="#8A8A94" FontSize="11" LineHeight="16"
                                    Text="Windows Security › App &amp; browser control › Smart App Control"/>
-                        <TextBlock x:Name="TipSacReg" Foreground="#7A72A0" FontSize="11" FontFamily="Consolas" Margin="0,2,0,0"/>
+                        <TextBlock x:Name="TipSacReg" Foreground="#6E6E78" FontSize="11" FontFamily="Consolas" Margin="0,2,0,0"/>
                       </StackPanel>
                     </ToolTip>
                   </Border.ToolTip>
@@ -436,11 +416,11 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
               <Grid>
               <StackPanel x:Name="TelaChecando" Visibility="Collapsed" VerticalAlignment="Center">
                 <Grid Width="52" Height="52">
-                  <Ellipse Stroke="#3A3360" StrokeThickness="5"/>
+                  <Ellipse Stroke="#2A2A30" StrokeThickness="5"/>
                   <Ellipse x:Name="Arco" Stroke="{DynamicResource Acento}" StrokeThickness="5" StrokeDashArray="8 26" StrokeDashCap="Round" RenderTransformOrigin="0.5,0.5"/>
                 </Grid>
                 <TextBlock Text="Checking for updates" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Acento}" HorizontalAlignment="Center" Margin="0,14,0,0"/>
-                <TextBlock x:Name="TxtChecando" FontSize="12" Foreground="#9A92C0" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                <TextBlock x:Name="TxtChecando" FontSize="12" Foreground="#8A8A94" HorizontalAlignment="Center" Margin="0,4,0,0"/>
               </StackPanel>
 
               <StackPanel x:Name="TelaAtualizar" Visibility="Collapsed" VerticalAlignment="Center">
@@ -449,25 +429,25 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
                 </Border>
                 <TextBlock Text="Update available" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Acento}" HorizontalAlignment="Center" Margin="0,10,0,0"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,6,0,0">
-                  <TextBlock x:Name="TxtVerAtual" FontSize="28" FontWeight="SemiBold" Foreground="#9A92C0"/>
-                  <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE72A;" FontSize="16" Foreground="#9A92C0" VerticalAlignment="Center" Margin="14,4,14,0"/>
+                  <TextBlock x:Name="TxtVerAtual" FontSize="28" FontWeight="SemiBold" Foreground="#8A8A94"/>
+                  <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE72A;" FontSize="16" Foreground="#8A8A94" VerticalAlignment="Center" Margin="14,4,14,0"/>
                   <TextBlock x:Name="TxtVerNova" FontSize="28" FontWeight="Bold" Foreground="#FFF6E4"/>
                 </StackPanel>
-                <TextBlock FontSize="12" Foreground="#B8B0D8" TextWrapping="Wrap" TextAlignment="Center" Margin="0,8,0,0" LineHeight="17"
+                <TextBlock FontSize="12" Foreground="#B0B0B8" TextWrapping="Wrap" TextAlignment="Center" Margin="0,8,0,0" LineHeight="17"
                            Text="Genshin only launches when it is up to date. The download runs in the HoYoverse launcher, with protection kept on."/>
               </StackPanel>
 
               <StackPanel x:Name="TelaBaixando" Visibility="Collapsed" VerticalAlignment="Center">
-                <Border Width="44" Height="44" CornerRadius="22" Background="#2A2350">
-                  <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE896;" FontSize="18" Foreground="#C9C2E8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <Border Width="44" Height="44" CornerRadius="22" Background="#1E1E24">
+                  <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE896;" FontSize="18" Foreground="#C8C8D0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
                 <TextBlock Text="Updating in the launcher" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Acento}" HorizontalAlignment="Center" Margin="0,10,0,0"/>
                 <Grid Height="6" Margin="10,16,10,0" ClipToBounds="True">
-                  <Border CornerRadius="3" Background="#3A3360"/>
+                  <Border CornerRadius="3" Background="#2A2A30"/>
                   <Border x:Name="Faixa" Width="110" CornerRadius="3" Background="{DynamicResource Acento}" HorizontalAlignment="Left"/>
                 </Grid>
-                <TextBlock x:Name="TxtBaixando" FontSize="12" Foreground="#B8B0D8" TextWrapping="Wrap" TextAlignment="Center" Margin="0,14,0,0" LineHeight="17"/>
-                <TextBlock x:Name="TxtConferido" FontSize="11" Foreground="#7A72A0" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                <TextBlock x:Name="TxtBaixando" FontSize="12" Foreground="#B0B0B8" TextWrapping="Wrap" TextAlignment="Center" Margin="0,14,0,0" LineHeight="17"/>
+                <TextBlock x:Name="TxtConferido" FontSize="11" Foreground="#6E6E78" HorizontalAlignment="Center" Margin="0,6,0,0"/>
               </StackPanel>
 
               <StackPanel x:Name="TelaPronto" Visibility="Collapsed" VerticalAlignment="Center">
@@ -478,12 +458,12 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
                   </Border>
                 </Grid>
                 <TextBlock Text="Genshin updated!" FontSize="20" FontWeight="SemiBold" Foreground="#7FE0A8" HorizontalAlignment="Center" Margin="0,10,0,0"/>
-                <TextBlock x:Name="TxtPronto" FontSize="13" Foreground="#C9C2E8" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                <TextBlock x:Name="TxtPronto" FontSize="13" Foreground="#C8C8D0" HorizontalAlignment="Center" Margin="0,4,0,0"/>
               </StackPanel>
 
               <StackPanel x:Name="TelaFps">
                 <Grid x:Name="Segmento" Height="36" Margin="0,0,0,12">
-                  <Border CornerRadius="18" Background="#40000000" BorderBrush="#1FFFFFFF" BorderThickness="1"/>
+                  <Border CornerRadius="18" Background="#0B0B0D" BorderBrush="#14FFFFFF" BorderThickness="1"/>
                   <Border x:Name="SegPastilha" CornerRadius="15" Margin="3" Background="{DynamicResource Acento}" HorizontalAlignment="Left" Opacity="0">
                     <Border.RenderTransform><TranslateTransform/></Border.RenderTransform>
                   </Border>
@@ -492,21 +472,21 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
                 <Slider x:Name="SlFps" Minimum="60" Maximum="1000" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="10" Margin="0,0,0,16"/>
                 <Grid x:Name="Passos" Margin="0">
                   <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-                  <Rectangle x:Name="LinhaBase" Grid.ColumnSpan="3" Height="2" Fill="#3A3360" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="0,6,0,0"/>
+                  <Rectangle x:Name="LinhaBase" Grid.ColumnSpan="3" Height="2" Fill="#2A2A30" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="0,6,0,0"/>
                   <Rectangle x:Name="Linha" Grid.ColumnSpan="3" Height="2" Fill="{DynamicResource Acento}" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="0,6,0,0" Width="0"/>
                   <StackPanel Grid.Column="0" HorizontalAlignment="Center">
-                    <Ellipse x:Name="P1" Width="14" Height="14"/><TextBlock Text="Launch" FontSize="11" Foreground="#9A92C0" Margin="0,4,0,0" HorizontalAlignment="Center"/></StackPanel>
+                    <Ellipse x:Name="P1" Width="14" Height="14"/><TextBlock Text="Launch" FontSize="11" Foreground="#8A8A94" Margin="0,4,0,0" HorizontalAlignment="Center"/></StackPanel>
                   <StackPanel Grid.Column="1" HorizontalAlignment="Center">
-                    <Ellipse x:Name="P2" Width="14" Height="14"/><TextBlock Text="Playing" FontSize="11" Foreground="#9A92C0" Margin="0,4,0,0" HorizontalAlignment="Center"/></StackPanel>
+                    <Ellipse x:Name="P2" Width="14" Height="14"/><TextBlock Text="Playing" FontSize="11" Foreground="#8A8A94" Margin="0,4,0,0" HorizontalAlignment="Center"/></StackPanel>
                   <StackPanel Grid.Column="2" HorizontalAlignment="Center">
-                    <Ellipse x:Name="P3" Width="14" Height="14"/><TextBlock Text="Close" FontSize="11" Foreground="#9A92C0" Margin="0,4,0,0" HorizontalAlignment="Center"/></StackPanel>
+                    <Ellipse x:Name="P3" Width="14" Height="14"/><TextBlock Text="Close" FontSize="11" Foreground="#8A8A94" Margin="0,4,0,0" HorizontalAlignment="Center"/></StackPanel>
                 </Grid>
               </StackPanel>
               </Grid>
             </Border>
 
             <Button x:Name="BtnSec" Style="{StaticResource Pilula}" Height="44" Margin="0,12,0,0" Visibility="Collapsed"
-                    Background="#26FFFFFF" BorderBrush="#33FFFFFF" Foreground="#E0DAF5" FontSize="14" FontWeight="Normal"/>
+                    Background="#26FFFFFF" BorderBrush="#33FFFFFF" Foreground="#E0E0E6" FontSize="14" FontWeight="Normal"/>
 
             <Border Style="{StaticResource Vidro}" Margin="0,12,0,0">
               <StackPanel>
@@ -516,11 +496,11 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
                       <Border x:Name="h" CornerRadius="16" Background="#00FFFFFF" Padding="16,10">
                         <Grid>
                           <StackPanel Orientation="Horizontal">
-                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE81C;" FontSize="11" Foreground="#9A92C0" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                            <TextBlock Text="Recent sessions" FontSize="11" Foreground="#C9C2E8" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="TxtHistResumo" Text="{TemplateBinding Tag}" FontSize="11" Foreground="#7A72A0" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE81C;" FontSize="11" Foreground="#8A8A94" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="Recent sessions" FontSize="11" Foreground="#C8C8D0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="TxtHistResumo" Text="{TemplateBinding Tag}" FontSize="11" Foreground="#6E6E78" VerticalAlignment="Center" Margin="10,0,0,0"/>
                           </StackPanel>
-                          <TextBlock x:Name="seta" FontFamily="Segoe MDL2 Assets" Text="&#xE70D;" FontSize="10" Foreground="#C9C2E8" HorizontalAlignment="Right" VerticalAlignment="Center"
+                          <TextBlock x:Name="seta" FontFamily="Segoe MDL2 Assets" Text="&#xE70D;" FontSize="10" Foreground="#C8C8D0" HorizontalAlignment="Right" VerticalAlignment="Center"
                                      RenderTransformOrigin="0.5,0.5"/>
                         </Grid>
                       </Border>
@@ -540,11 +520,11 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
                 <Border x:Name="HistCorpo" Height="0" ClipToBounds="True" Opacity="0">
                   <StackPanel x:Name="HistConteudo" Margin="16,0,16,12" VerticalAlignment="Top">
                     <Grid>
-                      <TextBlock Text="Hours played · last 7 days" FontSize="11" Foreground="#9A92C0"/>
+                      <TextBlock Text="Hours played · last 7 days" FontSize="11" Foreground="#8A8A94"/>
                       <TextBlock x:Name="TxtGrafico" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Acento}" HorizontalAlignment="Right"/>
                     </Grid>
                     <Grid x:Name="Grafico" Height="78" Margin="0,8,0,12"/>
-                    <TextBlock x:Name="TxtHist" FontFamily="Consolas" FontSize="11" Foreground="#C9C2E8" LineHeight="17"/>
+                    <TextBlock x:Name="TxtHist" FontFamily="Consolas" FontSize="11" Foreground="#C8C8D0" LineHeight="17"/>
                   </StackPanel>
                 </Border>
               </StackPanel>
@@ -662,10 +642,10 @@ function Confirmar($titulo, $texto, $sim, $nao, [int]$icone = 0xE7FC) {
         </Border>
         <TextBlock x:Name="Tit" FontSize="17" FontWeight="SemiBold" Foreground="$($script:corTema)" VerticalAlignment="Center"/>
       </StackPanel>
-      <TextBlock x:Name="Txt" FontSize="13" Foreground="#C9C2E8" TextWrapping="Wrap" Margin="0,12,0,20" LineHeight="19"/>
+      <TextBlock x:Name="Txt" FontSize="13" Foreground="#C8C8D0" TextWrapping="Wrap" Margin="0,12,0,20" LineHeight="19"/>
       <Grid>
         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition/></Grid.ColumnDefinitions>
-        <Button x:Name="Nao" Template="{StaticResource Pilula}" Background="#26FFFFFF" Foreground="#E0DAF5" FontSize="13" Cursor="Hand" IsCancel="True"/>
+        <Button x:Name="Nao" Template="{StaticResource Pilula}" Background="#26FFFFFF" Foreground="#E0E0E6" FontSize="13" Cursor="Hand" IsCancel="True"/>
         <Button x:Name="Sim" Grid.Column="2" Template="{StaticResource Pilula}" Background="$($script:corTema)" Foreground="#1A1438" FontSize="13" FontWeight="SemiBold" Cursor="Hand" IsDefault="True"/>
       </Grid>
     </StackPanel>
@@ -709,6 +689,7 @@ function Aplicar-Tema($nome, [bool]$salvar = $true) {
     if ($script:hwnd) { Ajustar-Forma }
     $script:tema = $nome; $script:corTema = $temas[$nome]
     $win.Resources['Acento'] = B $script:corTema
+    $ui.TxtElem.Text = "$nome".ToUpper()
     foreach ($b in $ui.Temas.Children) { $b.Tag = if ($b.ToolTip -eq $nome) { 'on' } else { $null } }
     if ($salvar) { Salvar-Estado 'tema' $nome }
     if ($script:pronto) { $script:etapaAnt = $null; Atualizar }
@@ -797,12 +778,12 @@ function Desenhar-Grafico {
         $col = New-Object Windows.Controls.DockPanel; [Windows.Controls.Grid]::SetColumn($col, $i); $col.Background = B '#00000000'
         $rot = New-Object Windows.Controls.TextBlock
         $rot.Text = $d.ToString('ddd', $enUS); $rot.FontSize = 10; $rot.HorizontalAlignment = 'Center'; $rot.Margin = '0,4,0,0'
-        if ($d -eq $hoje) { $rot.SetResourceReference([Windows.Controls.TextBlock]::ForegroundProperty, 'Acento'); $rot.FontWeight = 'SemiBold' } else { $rot.Foreground = B '#9A92C0' }
+        if ($d -eq $hoje) { $rot.SetResourceReference([Windows.Controls.TextBlock]::ForegroundProperty, 'Acento'); $rot.FontWeight = 'SemiBold' } else { $rot.Foreground = B '#8A8A94' }
         [Windows.Controls.DockPanel]::SetDock($rot, 'Bottom'); [void]$col.Children.Add($rot)
         $bar = New-Object Windows.Controls.Border
         $bar.Width = 12; $bar.CornerRadius = '6'; $bar.VerticalAlignment = 'Bottom'; $bar.HorizontalAlignment = 'Center'
         if ($h -gt 0) { $bar.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'Acento'); $bar.Opacity = $(if ($d -eq $hoje) { 0.95 } else { 0.6 }) }
-        else { $bar.Background = B '#332B5C'; $bar.Opacity = 1 }
+        else { $bar.Background = B '#26262C'; $bar.Opacity = 1 }
         $bar.Tag = [math]::Max(12.0, 52 * $h / $max); $bar.Height = $bar.Tag
         $col.ToolTip = "$($d.ToString('dddd dd/MM', $enUS)) · $(Texto-Horas $h)"
         [Windows.Controls.ToolTipService]::SetInitialShowDelay($col, 100)
@@ -842,7 +823,7 @@ function Alternar-Painel([bool]$aberto, [bool]$animar = $true) {
         $ui.BtnPainel.RenderTransform.Angle = $giro
     } else {
         $ui.Cartao.Measure([Windows.Size]::new(460, [double]::PositiveInfinity))
-        $alvo = if ($aberto) { $ui.Cartao.DesiredSize.Height + 6 } else { 0 }
+        $alvo = if ($aberto) { $ui.Cartao.DesiredSize.Height } else { 0 }
         $an = New-Object Windows.Media.Animation.DoubleAnimation($ui.Painel.ActualHeight, $alvo, (New-Object Windows.Duration([TimeSpan]::FromSeconds(0.34))))
         $an.EasingFunction = New-Object Windows.Media.Animation.CubicEase -Property @{ EasingMode = 'EaseOut' }
         if ($aberto) { $an.Add_Completed({ if ($script:painelAberto) { $ui.Painel.BeginAnimation([Windows.FrameworkElement]::HeightProperty, $null); $ui.Painel.Height = [double]::NaN } }) }
@@ -874,29 +855,18 @@ public static void Acrilico(IntPtr h, uint cor) {
 '@
 }
 function Ajustar-Forma {
-    # recorta a janela no formato das pecas: so o medalhao, a pilula e o cartao recebem clique
-    $ui.CartaoGrid.Clip = New-Object Windows.Media.RectangleGeometry((New-Object Windows.Rect(0, 0, [math]::Max(0, $ui.CartaoGrid.ActualWidth), [math]::Max(0, $ui.CartaoGrid.ActualHeight))), 25, 25)
+    # recorta a janela num retangulo arredondado unico (topo + painel)
+    $ui.CartaoGrid.Clip = $null
     if ($env:GUF_SHOT -or -not $script:hwnd) { return }
     $m = [Windows.PresentationSource]::FromVisual($win).CompositionTarget.TransformToDevice.M11
-    function Px($v) { [int][math]::Round($v * $m) }
-    $o = $ui.Medalhao.TranslatePoint((New-Object Windows.Point(0, 0)), $win)
-    $rg = [GUF.Vidro]::CreateEllipticRgn((Px ($o.X + 4)), (Px ($o.Y + 4)), (Px ($o.X + 82)), (Px ($o.Y + 82)))
-    $o = $ui.Pilula.TranslatePoint((New-Object Windows.Point(0, 0)), $win)
-    $r2 = [GUF.Vidro]::CreateRoundRectRgn((Px $o.X), (Px $o.Y), (Px ($o.X + $ui.Pilula.ActualWidth) + 1), (Px ($o.Y + $ui.Pilula.ActualHeight) + 1), (Px 58), (Px 58))
-    [void][GUF.Vidro]::CombineRgn($rg, $rg, $r2, 2); [void][GUF.Vidro]::DeleteObject($r2)
-    $vis = $ui.Painel.ActualHeight - 6
-    if ($vis -gt 1) {
-        $o = $ui.Cartao.TranslatePoint((New-Object Windows.Point(0, 0)), $win)
-        $r3 = [GUF.Vidro]::CreateRoundRectRgn((Px $o.X), (Px $o.Y), (Px ($o.X + $ui.Cartao.ActualWidth) + 1), (Px ($o.Y + [math]::Min($vis, $ui.Cartao.ActualHeight)) + 1), (Px 52), (Px 52))
-        [void][GUF.Vidro]::CombineRgn($rg, $rg, $r3, 2); [void][GUF.Vidro]::DeleteObject($r3)
-    }
+    $w = [int][math]::Round($win.ActualWidth * $m); $h = [int][math]::Round(($ui.Barra.ActualHeight + $ui.Painel.ActualHeight) * $m)
+    $rg = [GUF.Vidro]::CreateRoundRectRgn(0, 0, $w + 1, $h + 1, [int](48 * $m), [int](48 * $m))
     [void][GUF.Vidro]::SetWindowRgn($script:hwnd, $rg, $true)
 }
 $ui.Painel.Add_SizeChanged({ Ajustar-Forma })
 $win.Add_SizeChanged({ Ajustar-Forma })
 $win.Add_SourceInitialized({
     $script:hwnd = (New-Object Windows.Interop.WindowInteropHelper $win).Handle
-    if (-not $env:GUF_SHOT) { [GUF.Vidro]::Acrilico($script:hwnd, [uint32]0x40200F14) }   # AABBGGRR: tinta roxa bem leve
     Ajustar-Forma
 })
 
@@ -1097,7 +1067,7 @@ function Linhas-Passos($n) {
     @(0, 0, $cw, (2 * $cw))[$n]
 }
 function Etapas {
-    $on = (Acento); $off = B '#3A3360'
+    $on = (Acento); $off = B '#2A2A30'
     $n = switch ($script:fase) { 'esperando' {1} 'jogando' {2} 'fim' {3} default {0} }
     $ui.P1.Fill = if ($n -ge 1) { $on } else { $off }
     $ui.P2.Fill = if ($n -ge 2) { $on } else { $off }
@@ -1125,7 +1095,7 @@ function Atualizar {
         $ui.TxtJogo.Foreground = (Acento); $ui.IcoJogo.Foreground = (Acento)
     } else {
         $ui.SeloJogo.Background = B '#26FFFFFF'; $ui.TxtJogo.Text = 'Genshin closed'
-        $ui.TxtJogo.Foreground = B '#C9C2E8'; $ui.IcoJogo.Foreground = B '#C9C2E8'
+        $ui.TxtJogo.Foreground = B '#C8C8D0'; $ui.IcoJogo.Foreground = B '#C8C8D0'
     }
     # dicas dos selos
     if ($sac -eq 0) {
@@ -1140,7 +1110,7 @@ function Atualizar {
         $ui.TipJogoEstado.Text = 'Running'; $ui.TipJogoEstado.Foreground = (Acento)
         $ui.TipJogoTxt.Text = "GenshinImpact.exe is open, capped at $([int]$ui.SlFps.Value) FPS by the Unlocker."
     } else {
-        $ui.TipJogoEstado.Text = 'Closed'; $ui.TipJogoEstado.Foreground = B '#C9C2E8'
+        $ui.TipJogoEstado.Text = 'Closed'; $ui.TipJogoEstado.Foreground = B '#C8C8D0'
         $ui.TipJogoTxt.Text = 'GenshinImpact.exe is not running. Click Play to launch it through the FPS Unlocker.'
     }
     # selo pula quando o estado muda
@@ -1214,8 +1184,8 @@ $ui.BtnJogar.Add_Click({
 # Botao da esquerda: Agora nao / Cancelar / Depois
 $ui.BtnSec.Add_Click({
     switch ($script:tela) {
-        'atualizar' { Ir 'inicio'; $ui.TxtStatus.Foreground = B '#B8B0D8'; $ui.TxtStatus.Text = "Launch canceled: Genshin needs $($script:nova)." }
-        'baixando'  { Ir 'inicio'; $ui.TxtStatus.Foreground = B '#B8B0D8'; $ui.TxtStatus.Text = 'Stopped waiting for the update. Click Play to check again.' }
+        'atualizar' { Ir 'inicio'; $ui.TxtStatus.Foreground = B '#B0B0B8'; $ui.TxtStatus.Text = "Launch canceled: Genshin needs $($script:nova)." }
+        'baixando'  { Ir 'inicio'; $ui.TxtStatus.Foreground = B '#B0B0B8'; $ui.TxtStatus.Text = 'Stopped waiting for the update. Click Play to check again.' }
         'pronto'    { Sair-Pronto; Ir 'inicio'; $ui.TxtStatus.Foreground = B '#7FE0A8'; $ui.TxtStatus.Text = "Genshin $($script:nova) is ready to play." }
     }
     Atualizar
@@ -1224,7 +1194,7 @@ $ui.BtnSec.Add_Click({
 function Comecar-Jogo {
     $ui.BtnJogar.IsEnabled = $false; $ui.SlFps.IsEnabled = $false
     $ui.BtnJogar.Content = 'Launching...'
-    $ui.TxtStatus.Foreground = B '#B8B0D8'; $ui.TxtStatus.Text = 'Turning protection off...'
+    $ui.TxtStatus.Foreground = B '#B0B0B8'; $ui.TxtStatus.Text = 'Turning protection off...'
     Set-SAC 0
     Log "Session started at $([int]$ui.SlFps.Value) FPS"
     if (-not $env:GUF_PREVIEW) { Start-Process -FilePath $unlocker -WorkingDirectory $src }
