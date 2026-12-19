@@ -1151,10 +1151,10 @@ function Atualizar {
         $ui.TxtSac.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'OkTexto'); $ui.IcoSac.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'OkTexto')
     }
     if (Jogo-Aberto) {
-        $ui.SeloJogo.Background = B '#3A3018'; $ui.TxtJogo.Text = 'Genshin running'
+        $ui.SeloJogo.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'JogoFundo'); $ui.TxtJogo.Text = 'Genshin running'
         $ui.TxtJogo.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'AcentoTexto'); $ui.IcoJogo.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'AcentoTexto')
     } else {
-        $ui.SeloJogo.Background = B '#26FFFFFF'; $ui.TxtJogo.Text = 'Genshin closed'
+        $ui.SeloJogo.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'Botao'); $ui.TxtJogo.Text = 'Genshin closed'
         $ui.TxtJogo.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'T1'); $ui.IcoJogo.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'T1')
     }
     # dicas dos selos
@@ -1310,6 +1310,7 @@ function Modo-Windows {
 function Ajustar-AcentoTexto {
     # no modo claro, textos na cor do elemento ficam mais escuros para ter contraste
     $h = "$($script:corTema)".TrimStart('#')
+    $win.Resources['JogoFundo'] = B $(if ($script:modo -eq 'claro') { "#40$h" } else { "#33$h" })   # selo "Genshin running"
     if ($script:modo -eq 'claro' -and $h.Length -eq 6) {
         $h = ('{0:X2}{1:X2}{2:X2}' -f ([int]([Convert]::ToInt32($h.Substring(0, 2), 16) * 0.5)), ([int]([Convert]::ToInt32($h.Substring(2, 2), 16) * 0.5)), ([int]([Convert]::ToInt32($h.Substring(4, 2), 16) * 0.5)))
     }
