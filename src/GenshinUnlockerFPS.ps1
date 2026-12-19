@@ -413,8 +413,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
               <TextBlock x:Name="TxtFps" FontFamily="Consolas" FontSize="54" FontWeight="Bold" Foreground="{DynamicResource T0}"/>
               <TextBlock Text=" FPS" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource AcentoTexto}" VerticalAlignment="Bottom" Margin="0,0,0,11"/>
             </StackPanel>
-            <TextBlock x:Name="TxtStatus" FontSize="12" Foreground="{DynamicResource T2}" TextTrimming="CharacterEllipsis" Margin="2,-4,0,12"
-                       ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+            <TextBlock x:Name="TxtStatus" FontSize="12" Foreground="{DynamicResource T2}" TextWrapping="Wrap" MaxWidth="215" HorizontalAlignment="Left" LineHeight="16" Margin="2,-4,0,10"/>
             <Button x:Name="BtnJogar" Style="{StaticResource Bloco}" Height="44" MinWidth="150" FontSize="14" HorizontalAlignment="Left" Tag="&#xE768;"/>
           </StackPanel>
         </Grid>
