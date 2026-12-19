@@ -1,7 +1,7 @@
 @echo off
-:: Desliga o Controle Inteligente de Aplicativos, abre o FPS Unlocker,
-:: espera o Genshin fechar e religa o Controle Inteligente.
-:: Precisa de administrador: pede elevacao sozinho.
+:: Turns Smart App Control off, opens the FPS Unlocker,
+:: waits for Genshin to close and turns Smart App Control back on.
+:: Needs administrator rights: asks for elevation by itself.
 
 net session >nul 2>&1
 if %errorlevel% neq 0 (
@@ -9,44 +9,44 @@ if %errorlevel% neq 0 (
     exit /b
 )
 
-set "PASTA=%~dp0"
-set "UNLOCKER=%PASTA%unlockfps_nc.exe"
-set "CHAVE=HKLM\SYSTEM\CurrentControlSet\Control\CI\Policy"
+set "FOLDER=%~dp0"
+set "UNLOCKER=%FOLDER%unlockfps_nc.exe"
+set "KEY=HKLM\SYSTEM\CurrentControlSet\Control\CI\Policy"
 
 if not exist "%UNLOCKER%" (
-    echo Nao achei "%UNLOCKER%".
-    echo Coloque o unlocker nesta pasta ou ajuste o nome no .bat.
+    echo Could not find "%UNLOCKER%".
+    echo Put the unlocker in this folder or fix the name in this .bat.
     pause
     exit /b
 )
 
-echo Desligando o Controle Inteligente de Aplicativos...
-reg add "%CHAVE%" /v VerifiedAndReputablePolicyState /t REG_DWORD /d 0 /f >nul
+echo Turning Smart App Control off...
+reg add "%KEY%" /v VerifiedAndReputablePolicyState /t REG_DWORD /d 0 /f >nul
 echo y| CiTool.exe -r >nul 2>&1
 
-echo Abrindo o FPS Unlocker...
-start "" /D "%PASTA%" "%UNLOCKER%"
+echo Opening the FPS Unlocker...
+start "" /D "%FOLDER%" "%UNLOCKER%"
 
-echo Esperando o Genshin abrir...
-:esperaAbrir
+echo Waiting for Genshin to open...
+:waitOpen
 timeout /t 5 /nobreak >nul
-tasklist /FI "IMAGENAME eq GenshinImpact.exe" | find /I "GenshinImpact.exe" >nul || goto esperaAbrir
+tasklist /FI "IMAGENAME eq GenshinImpact.exe" | find /I "GenshinImpact.exe" >nul || goto waitOpen
 
-echo Genshin aberto. Esta janela religa a protecao quando o jogo fechar.
-:esperaFechar
+echo Genshin is open. This window turns protection back on when the game closes.
+:waitClose
 timeout /t 10 /nobreak >nul
-tasklist /FI "IMAGENAME eq GenshinImpact.exe" | find /I "GenshinImpact.exe" >nul && goto esperaFechar
+tasklist /FI "IMAGENAME eq GenshinImpact.exe" | find /I "GenshinImpact.exe" >nul && goto waitClose
 
-echo Genshin fechado. Fechando o unlocker e religando o Controle Inteligente...
+echo Genshin closed. Closing the unlocker and turning Smart App Control back on...
 taskkill /IM unlockfps_nc.exe /F >nul 2>&1
-reg add "%CHAVE%" /v VerifiedAndReputablePolicyState /t REG_DWORD /d 1 /f >nul
+reg add "%KEY%" /v VerifiedAndReputablePolicyState /t REG_DWORD /d 1 /f >nul
 echo y| CiTool.exe -r >nul 2>&1
 
-for /f "tokens=3" %%v in ('reg query "%CHAVE%" /v VerifiedAndReputablePolicyState ^| find "REG_DWORD"') do set ESTADO=%%v
-if "%ESTADO%"=="0x1" (
-    echo Controle Inteligente de Aplicativos: LIGADO de novo.
+for /f "tokens=3" %%v in ('reg query "%KEY%" /v VerifiedAndReputablePolicyState ^| find "REG_DWORD"') do set STATE=%%v
+if "%STATE%"=="0x1" (
+    echo Smart App Control: ON again.
 ) else (
-    echo ATENCAO: o Controle Inteligente nao voltou a ficar ligado. Estado: %ESTADO%
-    echo Confira em Seguranca do Windows - Controle de aplicativos e navegador.
+    echo WARNING: Smart App Control did not turn back on. State: %STATE%
+    echo Check Windows Security - App and browser control.
 )
 pause

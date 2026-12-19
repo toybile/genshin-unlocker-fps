@@ -1,12 +1,12 @@
 ﻿# Genshin Unlocker FPS
-# Desliga o Controle Inteligente de Aplicativos, abre o FPS Unlocker,
-# espera o Genshin fechar e religa a protecao.
+# Turns Smart App Control off, opens the FPS Unlocker,
+# waits for Genshin to close and turns protection back on.
 
 $ErrorActionPreference = 'SilentlyContinue'
 $src      = Split-Path -Parent $MyInvocation.MyCommand.Path
 $unlocker = Join-Path $src 'unlockfps_nc.exe'
 $cfgPath  = Join-Path $src 'fps_config.json'
-$logPath  = if ($env:GUF_LOG) { $env:GUF_LOG } else { Join-Path $src 'historico.log' }   # GUF_LOG: historico falso para fotos
+$logPath  = if ($env:GUF_LOG) { $env:GUF_LOG } else { Join-Path $src 'historico.log' }   # GUF_LOG: fake history for screenshots
 $chave    = 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy'
 $nomeVal  = 'VerifiedAndReputablePolicyState'
 
@@ -26,7 +26,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
         WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" Foreground="#FFFFFF">
   <Window.Resources>
     <SolidColorBrush x:Key="Acento" Color="#E8C989"/>
-    <!-- Cores do modo claro/escuro: Aplicar-Modo troca a cor destes pinceis -->
+    <!-- Light/dark colors: Aplicar-Modo swaps the color of these brushes -->
     <SolidColorBrush x:Key="T0" Color="#FFFFFF"/><SolidColorBrush x:Key="T1" Color="#D0D0D8"/><SolidColorBrush x:Key="T2" Color="#B4B4BE"/>
     <SolidColorBrush x:Key="T3" Color="#8E8E98"/><SolidColorBrush x:Key="T4" Color="#707080"/>
     <SolidColorBrush x:Key="Fundo" Color="#17171C"/><SolidColorBrush x:Key="Quadro" Color="#202027"/><SolidColorBrush x:Key="QuadroBorda" Color="#1AFFFFFF"/>
@@ -39,7 +39,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
       <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="CornerRadius" Value="16"/>
     </Style>
-    <!-- Dica ao passar o mouse: cartao escuro que entra deslizando -->
+    <!-- Hover tooltip: dark card that slides in -->
     <Style TargetType="ToolTip">
       <Setter Property="HasDropShadow" Value="False"/>
       <Setter Property="Foreground" Value="{DynamicResource T1}"/>
@@ -114,8 +114,8 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
         </Setter.Value>
       </Setter>
     </Style>
-    <!-- Botoes grandes (pilula): brilho e leve aumento no hover, afunda no clique -->
-    <!-- Play em bloco: quadradinho escuro com o icone + texto com o FPS -->
+    <!-- Big buttons: glow and slight grow on hover, sink on click -->
+    <!-- Block Play button: small dark square with the icon + text with the FPS -->
     <Style x:Key="Bloco" TargetType="Button">
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Foreground" Value="#1E1A12"/>
@@ -230,7 +230,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
         </Setter.Value>
       </Setter>
     </Style>
-    <!-- Selos do topo: sobem um pouco e ganham borda no hover -->
+    <!-- Top badges: lift a little and get a border on hover -->
     <Style x:Key="Selo" TargetType="Border">
       <Setter Property="CornerRadius" Value="11"/>
       <Setter Property="Padding" Value="10,3"/>
@@ -311,7 +311,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
         </Setter.Value>
       </Setter>
     </Style>
-    <!-- Segmentos de FPS: texto sobre a pastilha que desliza -->
+    <!-- FPS segments: text over the sliding pill -->
     <Style x:Key="Chip" TargetType="Button">
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Foreground" Value="{DynamicResource T1}"/>
@@ -350,7 +350,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
         </Setter.Value>
       </Setter>
     </Style>
-    <!-- Bolinhas de tema: anel no escolhido, crescem no hover -->
+    <!-- Theme dots: ring on the chosen one, grow on hover -->
     <Style x:Key="Bolinha" TargetType="Button">
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Width" Value="22"/>
@@ -387,7 +387,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
     <Grid x:Name="Conteudo">
       <Border x:Name="Filete" CornerRadius="32" BorderBrush="{DynamicResource Acento}" BorderThickness="1.2" Opacity="0.55" IsHitTestVisible="False" Panel.ZIndex="5"/>
       <StackPanel>
-        <!-- Topo: arte da Paimon, nome do elemento gigante e apagado, FPS em destaque -->
+        <!-- Top: Paimon art, giant faded element name, FPS up front -->
         <Grid x:Name="Barra" Height="176" Background="Transparent">
           <Rectangle Fill="{DynamicResource Acento}" Opacity="0.10"/>
           <TextBlock x:Name="TxtElem" Text="GEO" FontSize="120" FontWeight="Black" Foreground="{DynamicResource AcentoTexto}" Opacity="0.13"
@@ -418,7 +418,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
           </StackPanel>
         </Grid>
 
-        <!-- O painel: abre ao clicar na seta, e sozinho durante a atualizacao -->
+        <!-- The panel: opens from the arrow, and by itself during an update -->
         <Border x:Name="Painel" Height="0" Opacity="0" ClipToBounds="True">
           <Border x:Name="Cartao" Background="{DynamicResource Fundo}" BorderBrush="#1AFFFFFF" BorderThickness="0,1,0,0" VerticalAlignment="Top">
           <Grid x:Name="CartaoGrid">
@@ -611,15 +611,15 @@ function B($c) { $conv.ConvertFromString($c) }
 $png = Join-Path $src 'icone.png'
 if (Test-Path $png) {
     $img = New-Object Windows.Media.Imaging.BitmapImage([Uri]$png)
-    $ui.Arte.Source = $img   # Paimon inteira, esmaecendo para a esquerda e para baixo
+    $ui.Arte.Source = $img   # full Paimon, fading out to the left and bottom
 }
-# Icone proprio do app (raio dourado), diferente do da Paimon usado pelo Unlocker
+# The app's own icon (golden bolt), different from the Paimon icon used by the Unlocker
 $appPng = Join-Path $src 'app.png'
 if (Test-Path $appPng) { $logo = New-Object Windows.Media.Imaging.BitmapImage([Uri]$appPng); $win.Icon = $logo }
 $win.TaskbarItemInfo = New-Object Windows.Shell.TaskbarItemInfo
 $bolinha = New-Object Windows.Media.DrawingImage (New-Object Windows.Media.GeometryDrawing((B '#6EDC96'), (New-Object Windows.Media.Pen((B '#1C1440'), 2)), (New-Object Windows.Media.EllipseGeometry((New-Object Windows.Point(8, 8)), 7, 7))))
 
-function Get-SAC { if ($env:GUF_SAC) { return [int]$env:GUF_SAC }; (Get-ItemProperty $chave).$nomeVal }   # GUF_SAC / GUF_JOGO: fotos do README
+function Get-SAC { if ($env:GUF_SAC) { return [int]$env:GUF_SAC }; (Get-ItemProperty $chave).$nomeVal }   # GUF_SAC / GUF_JOGO: README screenshots
 function Set-SAC([int]$v) {
     if ($env:GUF_PREVIEW) { return }
     Set-ItemProperty $chave $nomeVal $v -Type DWord
@@ -628,7 +628,7 @@ function Set-SAC([int]$v) {
 function Jogo-Aberto { if ($env:GUF_JOGO) { return $env:GUF_JOGO -eq '1' }; [bool](Get-Process GenshinImpact -ErrorAction SilentlyContinue) }
 function Log($t) { Add-Content $logPath ("{0:dd/MM HH:mm}  {1}" -f (Get-Date), $t) -Encoding UTF8 }
 function Mostrar-Hist {
-    # entradas antigas foram gravadas em portugues
+    # older entries were written in Portuguese
     $l = @(Get-Content $logPath -Encoding UTF8 -Tail 4 | ForEach-Object {
         $_ -replace 'Sessão iniciada a', 'Session started at' -replace 'Sessão encerrada · proteção religada', 'Session ended · protection back on' `
            -replace 'ATENÇÃO: proteção não religou', 'WARNING: protection did not turn back on' `
@@ -639,13 +639,13 @@ function Mostrar-Hist {
     if ($script:histPronto -and $script:histAberto) { Alternar-Hist $true }
 }
 
-# ---------- Ultimas sessoes (recolhivel) ----------
-$estadoPath = Join-Path $src 'ui_estado.txt'       # lembra historico, painel e tema
+# ---------- Recent sessions (collapsible) ----------
+$estadoPath = Join-Path $src 'ui_estado.txt'       # remembers history, panel and theme
 $script:estado = @{}
 Get-Content $estadoPath -ErrorAction SilentlyContinue | ForEach-Object { $k, $v = $_ -split '=', 2; if ($v) { $script:estado[$k] = $v } }
 function Salvar-Estado($k, $v) { $script:estado[$k] = $v; Set-Content $estadoPath ($script:estado.GetEnumerator() | Sort-Object Name | ForEach-Object { "$($_.Name)=$($_.Value)" }) }
 $script:histAberto = $script:estado['hist'] -eq 'aberto'
-if ($env:GUF_HIST) { $script:histAberto = $env:GUF_HIST -eq '1' }   # fotos do README
+if ($env:GUF_HIST) { $script:histAberto = $env:GUF_HIST -eq '1' }   # README screenshots
 function Seta-Hist { $ui.BtnHist.ApplyTemplate() | Out-Null; $ui.BtnHist.Template.FindName('seta', $ui.BtnHist) }
 function Alternar-Hist([bool]$aberto, [bool]$animar = $true) {
     $script:histAberto = $aberto
@@ -662,7 +662,7 @@ function Alternar-Hist([bool]$aberto, [bool]$animar = $true) {
     Salvar-Estado 'hist' $(if ($aberto) { 'aberto' } else { 'fechado' })
 }
 
-# Pulo rapido de um elemento (feedback quando algo muda)
+# Quick bounce of an element (feedback when something changes)
 function Pulsar($el, [double]$de = 1.12) {
     if (-not $el -or $env:GUF_SHOT) { return }
     $el.RenderTransformOrigin = New-Object Windows.Point(0.5, 0.5)
@@ -728,7 +728,7 @@ function Confirmar($titulo, $texto, $sim, $nao, [int]$icone = 0xE7FC) {
             $s = [IO.File]::Create($env:GUF_DLG_SHOT); $en.Save($s); $s.Close(); $d.Close()
         })
     }
-    # entra com zoom suave
+    # enters with a soft zoom
     $d.Content.RenderTransformOrigin = New-Object Windows.Point(0.5, 0.5)
     $d.Content.RenderTransform = New-Object Windows.Media.ScaleTransform(0.92, 0.92)
     if (-not $env:GUF_DLG_SHOT) { $d.Add_Loaded({
@@ -743,7 +743,7 @@ function Confirmar($titulo, $texto, $sim, $nao, [int]$icone = 0xE7FC) {
     [bool]$d.ShowDialog()
 }
 
-# ---------- Temas por elemento ----------
+# ---------- Element themes ----------
 $temas = [ordered]@{ Geo = '#E8C989'; Anemo = '#6FE3C9'; Pyro = '#FF8A65'; Hydro = '#6CB8FF'; Electro = '#C59BFF'; Dendro = '#A8DB6A' }
 function Acento { $win.Resources['Acento'] }
 function Aplicar-Tema($nome, [bool]$salvar = $true) {
@@ -764,7 +764,7 @@ foreach ($nome in $temas.Keys) {
     [void]$ui.Temas.Children.Add($b)
 }
 
-# ---------- Atalhos de FPS ----------
+# ---------- FPS presets ----------
 foreach ($f in 60, 144, 240, 300, 500, 1000) {
     $c = New-Object Windows.Controls.Button
     $c.Style = $win.Resources['Chip']; $c.Content = "$f"
@@ -787,7 +787,7 @@ function Marcar-Chip([bool]$animar = $true) {
 }
 $ui.Segmento.Add_SizeChanged({ Marcar-Chip $false })
 
-# ---------- Particulas no fundo ----------
+# ---------- Background particles ----------
 function Criar-Particulas {
     $rnd = New-Object Random 7
     for ($i = 0; $i -lt 12; $i++) {
@@ -810,7 +810,7 @@ function Criar-Particulas {
     }
 }
 
-# ---------- Grafico de horas jogadas (ultimos 7 dias) ----------
+# ---------- Hours played chart (last 7 days) ----------
 $enUS = [Globalization.CultureInfo]::GetCultureInfo('en-US')
 function Texto-Horas([double]$h) { $m = [int][math]::Round($h * 60); '{0}h {1:00}m' -f [math]::Floor($m / 60), ($m % 60) }
 function Horas-Semana {
@@ -821,7 +821,7 @@ function Horas-Semana {
     foreach ($l in @(Get-Content $logPath -Encoding UTF8 -Tail 600)) {
         if ($l -notmatch '(\d\d)[-/](\d\d) (\d\d):(\d\d)\s+(.*)$') { continue }
         try { $t = [datetime]::new($hoje.Year, [int]$matches[2], [int]$matches[1], [int]$matches[3], [int]$matches[4], 0) } catch { continue }
-        if ($t -gt $agora.AddDays(1)) { $t = $t.AddYears(-1) }          # o log nao guarda o ano
+        if ($t -gt $agora.AddDays(1)) { $t = $t.AddYears(-1) }          # the log does not store the year
         $txt = $matches[5]
         if ($txt -match 'Session started|Sessão iniciada') { $ini = $t }
         elseif ($ini -and $txt -match 'Session ended|Sessão encerrada|WARNING|ATENÇÃO') { & $somar $ini $t; $ini = $null }
@@ -869,9 +869,9 @@ function Crescer-Barras {
     }
 }
 
-# ---------- Painel (a pilula abre para baixo) ----------
+# ---------- Panel (opens downward) ----------
 $script:painelAberto = $script:estado['painel'] -eq 'aberto'
-if ($env:GUF_PAINEL) { $script:painelAberto = $env:GUF_PAINEL -eq '1' }   # fotos do README
+if ($env:GUF_PAINEL) { $script:painelAberto = $env:GUF_PAINEL -eq '1' }   # README screenshots
 $ui.BtnPainel.RenderTransformOrigin = New-Object Windows.Point(0.5, 0.5)
 $ui.BtnPainel.RenderTransform = New-Object Windows.Media.RotateTransform
 function Alternar-Painel([bool]$aberto, [bool]$animar = $true) {
@@ -899,7 +899,7 @@ function Alternar-Painel([bool]$aberto, [bool]$animar = $true) {
     Ajustar-Forma
 }
 
-# ---------- Vidro fosco e cantos redondos de verdade ----------
+# ---------- Real rounded corners ----------
 if (-not ('GUF.Vidro' -as [type])) {
     Add-Type -Namespace GUF -Name Vidro -MemberDefinition @'
 [StructLayout(LayoutKind.Sequential)] public struct ACCENT { public int State; public int Flags; public uint Color; public int Anim; }
@@ -918,7 +918,7 @@ public static void Acrilico(IntPtr h, uint cor) {
 '@
 }
 function Ajustar-Forma {
-    # a janela e transparente fora do cartao: os cantos ficam suaves sem recorte (SetWindowRgn serrilhava)
+    # the window is transparent outside the card: corners stay smooth without clipping (SetWindowRgn was jagged)
     $ui.CartaoGrid.Clip = $null
     $ui.Conteudo.Clip = New-Object Windows.Media.RectangleGeometry((New-Object Windows.Rect(0, 0, $ui.Conteudo.ActualWidth, $ui.Conteudo.ActualHeight)), 31, 31)
 }
@@ -930,20 +930,20 @@ $win.Add_SourceInitialized({
     Ajustar-Forma
 })
 
-# ---------- Atualizacao do Genshin ----------
-# Versao instalada: config.ini da pasta do jogo. Versao atual: API publica do launcher da HoYoverse.
-$epicApp = '41869934302e4b8cafac2d3c0e7c293d'   # AppName do Genshin na Epic
+# ---------- Genshin update ----------
+# Installed version: config.ini in the game folder. Current version: public HoYoverse launcher API.
+$epicApp = '41869934302e4b8cafac2d3c0e7c293d'   # Genshin's AppName on Epic
 $urlVersao = 'https://sg-hyp-api.hoyoverse.com/hyp/hyp-connect/api/getGameBranches?launcher_id=VYTpXlbWo8&game_ids[]=gopR6Cufr3'
 function Versao-Local {
-    if ($env:GUF_LOCAL_ARQ) { return (Get-Content $env:GUF_LOCAL_ARQ -Raw).Trim() }   # testes
+    if ($env:GUF_LOCAL_ARQ) { return (Get-Content $env:GUF_LOCAL_ARQ -Raw).Trim() }   # tests
     $jogo = Split-Path -Parent (Ler-Cfg).GamePath
     $linha = Get-Content (Join-Path $jogo 'config.ini') | Where-Object { $_ -match '^game_version=' } | Select-Object -First 1
     if ($linha) { $linha.Split('=')[1].Trim() }
 }
 function Mais-Nova($a, $b) { try { [version]$a -gt [version]$b } catch { $false } }
 
-# ---------- Telas ----------
-# inicio (FPS e etapas do jogo) > checando > atualizar > baixando > pronto
+# ---------- Screens ----------
+# inicio (FPS and game steps) > checando > atualizar > baixando > pronto
 $script:tela = 'inicio'
 $telas = @{ inicio = 'TelaFps'; checando = 'TelaChecando'; atualizar = 'TelaAtualizar'; baixando = 'TelaBaixando'; pronto = 'TelaPronto' }
 function Animar($alvo, $prop, $de, $ate, [double]$seg, [bool]$sempre = $false, [bool]$volta = $false) {
@@ -977,7 +977,7 @@ function Ir($t) {
         'baixando'  { $ui.BtnJogar.Content = 'Notify me when done'; $ui.BtnJogar.Tag = [string][char]0xEA8F }
         'pronto'    { $ui.BtnJogar.Content = 'Play now'; $ui.BtnJogar.Tag = [string][char]0xE768 }
     }
-    # animacoes que so rodam na tela delas
+    # animations that only run on their own screen
     if ($t -eq 'checando') { Animar $ui.Arco.RenderTransform ([Windows.Media.RotateTransform]::AngleProperty) 0 360 0.9 $true }
     else { $ui.Arco.RenderTransform.BeginAnimation([Windows.Media.RotateTransform]::AngleProperty, $null) }
     if ($t -eq 'baixando') { Animar $ui.Faixa.RenderTransform ([Windows.Media.TranslateTransform]::XProperty) -110 360 1.6 $true }
@@ -986,12 +986,12 @@ function Ir($t) {
         foreach ($eixo in [Windows.Media.ScaleTransform]::ScaleXProperty, [Windows.Media.ScaleTransform]::ScaleYProperty) { Animar $ui.Halo.RenderTransform $eixo 0.75 1.15 0.9 $true $true }
     } else { foreach ($eixo in [Windows.Media.ScaleTransform]::ScaleXProperty, [Windows.Media.ScaleTransform]::ScaleYProperty) { $ui.Halo.RenderTransform.BeginAnimation($eixo, $null) } }
     $win.TaskbarItemInfo.ProgressState = if ($t -eq 'baixando') { 'Indeterminate' } else { 'None' }
-    # os botoes de baixo "respiram" quando mudam de funcao
+    # the bottom buttons "breathe" when they change role
     Pulsar $ui.BtnJogar 0.92
     if ($sec) { Pulsar $ui.BtnSec 0.85 }
 }
 
-# Checagem em segundo plano, para o anel girar enquanto a HoYoverse responde.
+# Background check, so the ring spins while HoYoverse answers.
 $chkTimer = New-Object Windows.Threading.DispatcherTimer
 $chkTimer.Interval = [TimeSpan]::FromMilliseconds(150)
 function Iniciar-Checagem {
@@ -1008,7 +1008,7 @@ function Iniciar-Checagem {
 }
 $chkTimer.Add_Tick({
     $ms = ((Get-Date) - $script:chkInicio).TotalMilliseconds
-    if ($ms -lt $(if ($env:GUF_ESPERA) { [int]$env:GUF_ESPERA } else { 1100 })) { return }                                            # tempo minimo para a tela nao piscar
+    if ($ms -lt $(if ($env:GUF_ESPERA) { [int]$env:GUF_ESPERA } else { 1100 })) { return }                                            # minimum time so the screen does not flicker
     if ($script:chkTask -and -not $script:chkTask.IsCompleted -and $ms -lt 8000) { return }
     $chkTimer.Stop()
     $nova = $env:GUF_REMOTA
@@ -1020,7 +1020,7 @@ $chkTimer.Add_Tick({
         $ui.TxtVerAtual.Text = $script:chkLocal; $ui.TxtVerNova.Text = $nova
         Ir 'atualizar'
     } else {
-        Ir 'inicio'; Comecar-Jogo                                           # sem atualizacao (ou sem internet)
+        Ir 'inicio'; Comecar-Jogo                                           # no update (or no internet)
     }
 })
 
@@ -1037,8 +1037,8 @@ function Conferir-Download {
     if (-not (Mais-Nova $script:nova $v)) { Atualizacao-Pronta }
 }
 
-# Quando a atualizacao termina: tela de pronto, janela na frente, som, barra piscando,
-# bolinha verde no icone (barra de tarefas e bandeja) e balao do Windows.
+# When the update finishes: ready screen, window to the front, sound, flashing taskbar,
+# green dot on the icon (taskbar and tray) and a Windows balloon.
 function Atualizacao-Pronta {
     Log "Genshin updated to $($script:nova)"; Mostrar-Hist
     $ui.TxtPronto.Text = "Version $($script:nova) is installed."
@@ -1068,11 +1068,11 @@ function Piscar-Barra {
     }
     $fw = New-Object 'GUF.Barra+FLASHWINFO'
     $fw.cbSize = [Runtime.InteropServices.Marshal]::SizeOf($fw); $fw.hwnd = (New-Object Windows.Interop.WindowInteropHelper $win).Handle
-    $fw.dwFlags = 15; $fw.uCount = 0; $fw.dwTimeout = 0                     # pisca ate a janela ganhar foco
+    $fw.dwFlags = 15; $fw.uCount = 0; $fw.dwTimeout = 0                     # flashes until the window gets focus
     [void][GUF.Barra]::FlashWindowEx([ref]$fw)
 }
 
-# ---------- Bandeja do sistema ----------
+# ---------- System tray ----------
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 $tamIco = [Windows.Forms.SystemInformation]::SmallIconSize
 $icoApp    = New-Object Drawing.Icon((Join-Path $src 'app.ico'), $tamIco)
@@ -1097,12 +1097,12 @@ function Entrar-Janela {
     Animar $raiz.RenderTransform ([Windows.Media.TranslateTransform]::YProperty) 14 0 0.35
 }
 function Mostrar-Janela {
-    $tray.Visible = ($script:tela -eq 'pronto')     # com a atualizacao pronta, a bolinha verde fica na bandeja
+    $tray.Visible = ($script:tela -eq 'pronto')     # with the update done, the green dot stays in the tray
     $win.Show(); $win.WindowState = 'Normal'; $win.Activate() | Out-Null
     Entrar-Janela
 }
 function Esconder-Janela {
-    # some com fade e so depois vai para a bandeja
+    # fades out and only then goes to the tray
     $an = New-Object Windows.Media.Animation.DoubleAnimation(1, 0, (New-Object Windows.Duration([TimeSpan]::FromSeconds(0.16))))
     $an.Add_Completed({ Ir-Bandeja })
     $win.BeginAnimation([Windows.UIElement]::OpacityProperty, $an)
@@ -1121,7 +1121,7 @@ function Avisar($titulo, $texto, $tipo = 'Info') {
 $script:fase = 'parado'
 
 function Linhas-Passos($n) {
-    # linha entre os pontos: do centro da 1a coluna ao da 3a
+    # line between the dots: from the center of column 1 to column 3
     $cw = $ui.Passos.ActualWidth / 3
     if ($cw -gt 0) { foreach ($l in $ui.LinhaBase, $ui.Linha) { $l.Margin = New-Object Windows.Thickness(($cw / 2), 6, 0, 0) }; $ui.LinhaBase.Width = 2 * $cw }
     @(0, 0, $cw, (2 * $cw))[$n]
@@ -1133,7 +1133,7 @@ function Etapas {
     $ui.P2.Fill = if ($n -ge 2) { $on } else { $off }
     $ui.P3.Fill = if ($n -ge 3) { $on } else { $off }
     if ($n -ne $script:etapaAnt) {
-        # a linha corre ate a etapa nova e o ponto dela da um pulo
+        # the line runs to the new step and its dot bounces
         $w = Linhas-Passos $n
         if ($env:GUF_SHOT) { $ui.Linha.Width = $w } else { Animar $ui.Linha ([Windows.FrameworkElement]::WidthProperty) $ui.Linha.ActualWidth $w 0.5 }
         if ($n -ge 1 -and $null -ne $script:etapaAnt) { Pulsar $ui["P$n"] 1.6 }
@@ -1157,7 +1157,7 @@ function Atualizar {
         $ui.SeloJogo.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'Botao'); $ui.TxtJogo.Text = 'Genshin closed'
         $ui.TxtJogo.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'T1'); $ui.IcoJogo.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'T1')
     }
-    # dicas dos selos
+    # badge tooltips
     if ($sac -eq 0) {
         $ui.TipSacEstado.Text = 'Off'; $ui.TipSacEstado.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'ErroTexto')
         $ui.TipSacTxt.Text = 'Turned off so the FPS Unlocker can run. This app turns it back on as soon as Genshin closes.'
@@ -1173,7 +1173,7 @@ function Atualizar {
         $ui.TipJogoEstado.Text = 'Closed'; $ui.TipJogoEstado.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'T1')
         $ui.TipJogoTxt.Text = 'GenshinImpact.exe is not running. Click Play to launch it through the FPS Unlocker.'
     }
-    # selo pula quando o estado muda
+    # badge bounces when its state changes
     if ($script:selosAnt -and $script:selosAnt[0] -ne $ui.TxtSac.Text) { Pulsar $ui.SeloSac }
     if ($script:selosAnt -and $script:selosAnt[1] -ne $ui.TxtJogo.Text) { Pulsar $ui.SeloJogo }
     $script:selosAnt = @($ui.TxtSac.Text, $ui.TxtJogo.Text)
@@ -1185,7 +1185,7 @@ function Atualizar {
 }
 
 function Religar {
-    if (-not $env:GUF_PREVIEW) { Get-Process unlockfps_nc | Stop-Process -Force }   # modo de teste nunca mexe no jogo de verdade
+    if (-not $env:GUF_PREVIEW) { Get-Process unlockfps_nc | Stop-Process -Force }   # test mode never touches the real game
     Set-SAC 1
     $script:fase = 'fim'
     $ui.BtnJogar.IsEnabled = $true; $ui.SlFps.IsEnabled = $true
@@ -1241,7 +1241,7 @@ $ui.BtnJogar.Add_Click({
     Iniciar-Checagem
 })
 
-# Botao da esquerda: Agora nao / Cancelar / Depois
+# Left button: Not now / Cancel / Later
 $ui.BtnSec.Add_Click({
     switch ($script:tela) {
         'atualizar' { Ir 'inicio'; $ui.TxtStatus.SetResourceReference([Windows.Documents.TextElement]::ForegroundProperty, 'T2'); $ui.TxtStatus.Text = "Launch canceled: Genshin needs $($script:nova)." }
@@ -1298,7 +1298,7 @@ $ui.TxtFps.Text = "$([int]$ui.SlFps.Value)"
 $ui.BtnJogar.Content = "Play  ·  $([int]$ui.SlFps.Value)"
 $ui.TxtStatus.Text = 'Ready to play.'
 Aplicar-Tema $script:estado['tema'] $false
-# ---------- Claro / escuro: segue o Windows ate a pessoa escolher no botao sol/lua ----------
+# ---------- Light / dark: follows Windows until the user picks with the sun/moon button ----------
 $modos = @{
     escuro = @{ T0='#FFFFFF'; T1='#D0D0D8'; T2='#B4B4BE'; T3='#8E8E98'; T4='#707080'; Fundo='#17171C'; Quadro='#202027'; QuadroBorda='#1AFFFFFF'; Linha='#2E2E36'; Botao='#66000000'; BotaoLuz='#33FFFFFF'; Dica='#F21C1C22'; DicaBorda='#40FFFFFF'; OkTexto='#7FE0A8'; OkFundo='#1B3A2E'; ErroTexto='#FF8FA3'; ErroFundo='#3D1F2B' }
     claro  = @{ T0='#1E1A12'; T1='#3A3222'; T2='#5A503C'; T3='#6B6150'; T4='#857A62'; Fundo='#FAF6EC'; Quadro='#FFFFFF'; QuadroBorda='#1F5A4A2A'; Linha='#E4DAC4'; Botao='#99FFFFFF'; BotaoLuz='#225A4A2A'; Dica='#F8FFFDF7'; DicaBorda='#335A4A2A'; OkTexto='#17723F'; OkFundo='#D9F2E2'; ErroTexto='#B0263D'; ErroFundo='#FBE0E4' }
@@ -1308,9 +1308,9 @@ function Modo-Windows {
     'escuro'
 }
 function Ajustar-AcentoTexto {
-    # no modo claro, textos na cor do elemento ficam mais escuros para ter contraste
+    # in light mode, element-colored text gets darker for contrast
     $h = "$($script:corTema)".TrimStart('#')
-    $win.Resources['JogoFundo'] = B $(if ($script:modo -eq 'claro') { "#40$h" } else { "#33$h" })   # selo "Genshin running"
+    $win.Resources['JogoFundo'] = B $(if ($script:modo -eq 'claro') { "#40$h" } else { "#33$h" })   # "Genshin running" badge
     if ($script:modo -eq 'claro' -and $h.Length -eq 6) {
         $h = ('{0:X2}{1:X2}{2:X2}' -f ([int]([Convert]::ToInt32($h.Substring(0, 2), 16) * 0.5)), ([int]([Convert]::ToInt32($h.Substring(2, 2), 16) * 0.5)), ([int]([Convert]::ToInt32($h.Substring(4, 2), 16) * 0.5)))
     }
@@ -1321,13 +1321,13 @@ function Aplicar-Modo($modo) {
     foreach ($k in $modos[$modo].Keys) { $win.Resources[$k] = B $modos[$modo][$k] }
     Ajustar-AcentoTexto
     if ($script:pronto) { Desenhar-Grafico; $script:etapaAnt = $null; Atualizar }
-    $ui.BtnModo.Content = if ($modo -eq 'claro') { [char]0xE708 } else { [char]0xE706 }   # lua no claro, sol no escuro
+    $ui.BtnModo.Content = if ($modo -eq 'claro') { [char]0xE708 } else { [char]0xE706 }   # moon in light, sun in dark
     $ui.BtnModo.ToolTip = if ($modo -eq 'claro') { 'Switch to dark' } else { 'Switch to light' }
 }
 $m0 = $script:estado['modo']; if ($env:GUF_MODO) { $m0 = $env:GUF_MODO }
 Aplicar-Modo $(if ($m0 -in 'claro', 'escuro') { $m0 } else { Modo-Windows })
 $ui.BtnModo.Add_Click({ $n = if ($script:modo -eq 'claro') { 'escuro' } else { 'claro' }; Aplicar-Modo $n; Salvar-Estado 'modo' $n; Pulsar $ui.BtnModo 1.2 })
-if ($env:GUF_TEMA) { Aplicar-Tema $env:GUF_TEMA $false }   # fotos do README
+if ($env:GUF_TEMA) { Aplicar-Tema $env:GUF_TEMA $false }   # README screenshots
 Marcar-Chip; Criar-Particulas
 $script:pronto = $true
 Mostrar-Hist; Atualizar
@@ -1337,13 +1337,13 @@ $win.Add_Loaded({
     $win.Dispatcher.BeginInvoke([Windows.Threading.DispatcherPriority]::Loaded, [Action]{ Ajustar-Forma }) | Out-Null
     Alternar-Hist $script:histAberto $false; $script:histPronto = $true
     Entrar-Janela
-    if ($env:GUF_DICA) {     # testes: abre a dica de um selo (SeloSac ou SeloJogo) como se o mouse estivesse em cima
+    if ($env:GUF_DICA) {     # tests: opens a badge tooltip (SeloSac or SeloJogo) as if hovered
         $tip = $ui[$env:GUF_DICA].ToolTip; $tip.PlacementTarget = $ui[$env:GUF_DICA]; $tip.StaysOpen = $true; $tip.IsOpen = $true
     }
 })
 if ($env:GUF_SHOT) {
     $win.Add_ContentRendered({
-        if ($env:GUF_TELA) {     # foto de uma tela especifica: inicio, checando, atualizar, baixando, pronto
+        if ($env:GUF_TELA) {     # screenshot of one screen: inicio, checando, atualizar, baixando, pronto
             $script:nova = '7.3.0'; $ui.TxtVerAtual.Text = '7.2.0'; $ui.TxtVerNova.Text = '7.3.0'
             $ui.TxtChecando.Text = 'Installed version: 7.2.0'
             $ui.TxtBaixando.Text = 'Download 7.3.0 in the HoYoverse launcher. You can leave this app in the tray: it lets you know when it is done.'
@@ -1366,7 +1366,7 @@ if ($env:GUF_SHOT) {
         $rtb = New-Object Windows.Media.Imaging.RenderTargetBitmap([int]$win.ActualWidth, [int]$win.ActualHeight, 96, 96, ([Windows.Media.PixelFormats]::Pbgra32)); $rtb.Render($win)
         $enc = New-Object Windows.Media.Imaging.PngBitmapEncoder; $enc.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($rtb))
         $fs = [IO.File]::Create($env:GUF_SHOT); $enc.Save($fs); $fs.Close()
-        if ($env:GUF_TELA -like 'confirmar-*') {   # foto do dialogo, salva a parte
+        if ($env:GUF_TELA -like 'confirmar-*') {   # dialog screenshot, saved separately
             $env:GUF_DLG_SHOT = $env:GUF_SHOT -replace '\.png$', '-dlg.png'
             if ($env:GUF_TELA -eq 'confirmar-fechar') { [void](Confirmar 'Close the game?' 'Genshin will be closed and Windows protection turns back on.' 'Close' 'Keep playing') }
             else { [void](Confirmar 'Exit the app?' 'The game is still running. If you exit now, protection turns back on right away.' 'Exit' 'Go back') }
@@ -1374,7 +1374,7 @@ if ($env:GUF_SHOT) {
         $script:fase = 'parado'; $win.Close()
     })
 }
-# Application.Run em vez de ShowDialog: esconder a janela nao encerra o app.
+# Application.Run instead of ShowDialog: hiding the window does not end the app.
 $app = New-Object Windows.Application
 $app.ShutdownMode = 'OnMainWindowClose'
 [void]$app.Run($win)

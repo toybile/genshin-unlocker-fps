@@ -1,5 +1,5 @@
-﻿# Cria o atalho "Genshin Unlocker FPS.lnk" nesta pasta, com o icone do
-# app (src/app.ico) e a opcao "executar como administrador" ligada.
+﻿# Creates the "Genshin Unlocker FPS.lnk" shortcut in this folder, with the
+# app icon (src/app.ico) and "Run as administrator" turned on.
 $d   = Split-Path -Parent $MyInvocation.MyCommand.Path
 $lnk = Join-Path $d 'Genshin Unlocker FPS.lnk'
 $w = New-Object -ComObject WScript.Shell
@@ -11,4 +11,4 @@ $s.IconLocation = "$d\src\app.ico,0"
 $s.WindowStyle = 7
 $s.Save()
 $b = [IO.File]::ReadAllBytes($lnk); $b[0x15] = $b[0x15] -bor 0x20; [IO.File]::WriteAllBytes($lnk, $b)
-Write-Host "Atalho criado: $lnk"
+Write-Host "Shortcut created: $lnk"

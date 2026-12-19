@@ -1,10 +1,10 @@
-# Binarios de terceiros: baixar do projeto original (ver README)
+# Third-party binaries: download them from the original project (see README)
 src/unlockfps_nc.exe
 src/UnlockerStub.dll
 
-# Dados locais
+# Local data
 src/historico.log
 
-# Atalho gerado por criar-atalho.ps1 (caminhos desta maquina)
+# Shortcut made by create-shortcut.ps1 (paths of this machine)
 *.lnk
 src/ui_estado.txt
