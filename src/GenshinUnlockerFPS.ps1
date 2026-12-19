@@ -23,25 +23,31 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Genshin Unlocker FPS" Width="460" SizeToContent="Height" WindowStyle="None"
         AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
-        WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" Foreground="#F2EEFF">
+        WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" Foreground="#FFFFFF">
   <Window.Resources>
     <SolidColorBrush x:Key="Acento" Color="#E8C989"/>
+    <!-- Cores do modo claro/escuro: Aplicar-Modo troca a cor destes pinceis -->
+    <SolidColorBrush x:Key="T0" Color="#FFFFFF"/><SolidColorBrush x:Key="T1" Color="#D0D0D8"/><SolidColorBrush x:Key="T2" Color="#B4B4BE"/>
+    <SolidColorBrush x:Key="T3" Color="#8E8E98"/><SolidColorBrush x:Key="T4" Color="#707080"/>
+    <SolidColorBrush x:Key="Fundo" Color="#17171C"/><SolidColorBrush x:Key="Quadro" Color="#202027"/><SolidColorBrush x:Key="QuadroBorda" Color="#1AFFFFFF"/>
+    <SolidColorBrush x:Key="Linha" Color="#2E2E36"/><SolidColorBrush x:Key="Botao" Color="#26FFFFFF"/><SolidColorBrush x:Key="BotaoLuz" Color="#33FFFFFF"/>
+    <SolidColorBrush x:Key="Dica" Color="#F21C1C22"/><SolidColorBrush x:Key="DicaBorda" Color="#40FFFFFF"/>
     <Style x:Key="Vidro" TargetType="Border">
-      <Setter Property="Background" Value="#141418"/>
-      <Setter Property="BorderBrush" Value="#14FFFFFF"/>
+      <Setter Property="Background" Value="{DynamicResource Quadro}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource QuadroBorda}"/>
       <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="CornerRadius" Value="16"/>
     </Style>
     <!-- Dica ao passar o mouse: cartao escuro que entra deslizando -->
     <Style TargetType="ToolTip">
       <Setter Property="HasDropShadow" Value="False"/>
-      <Setter Property="Foreground" Value="#E6E0FA"/>
+      <Setter Property="Foreground" Value="{DynamicResource T1}"/>
       <Setter Property="Placement" Value="Bottom"/>
       <Setter Property="VerticalOffset" Value="6"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="ToolTip">
-            <Border x:Name="c" CornerRadius="12" Background="#F21C1640" BorderBrush="#40FFFFFF" BorderThickness="1" Padding="14,11" Margin="8" MaxWidth="290" RenderTransformOrigin="0.2,0">
+            <Border x:Name="c" CornerRadius="12" Background="{DynamicResource Dica}" BorderBrush="{DynamicResource DicaBorda}" BorderThickness="1" Padding="14,11" Margin="8" MaxWidth="290" RenderTransformOrigin="0.2,0">
               <Border.RenderTransform><TranslateTransform/></Border.RenderTransform>
               <Border.Effect><DropShadowEffect BlurRadius="18" ShadowDepth="0" Opacity="0.55"/></Border.Effect>
               <ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}" TextElement.FontSize="12" TextElement.FontFamily="Segoe UI"/>
@@ -60,16 +66,16 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
       </Setter>
     </Style>
     <Style x:Key="BarraBtn" TargetType="Button">
-      <Setter Property="Foreground" Value="#FFFFFF"/>
+      <Setter Property="Foreground" Value="{DynamicResource T0}"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="ToolTipService.InitialShowDelay" Value="400"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border x:Name="b" Background="#26FFFFFF" Margin="4,0,0,0" CornerRadius="14" Width="28" Height="28" RenderTransformOrigin="0.5,0.5">
+            <Border x:Name="b" Background="{DynamicResource Botao}" Margin="4,0,0,0" CornerRadius="14" Width="28" Height="28" RenderTransformOrigin="0.5,0.5">
               <Border.RenderTransform><ScaleTransform/></Border.RenderTransform>
               <Grid>
-                <Border x:Name="luz" CornerRadius="14" Background="#33FFFFFF" Opacity="0"/>
+                <Border x:Name="luz" CornerRadius="14" Background="{DynamicResource BotaoLuz}" Opacity="0"/>
                 <Border x:Name="vermelho" CornerRadius="14" Background="#E0566B" Opacity="0"/>
                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
               </Grid>
@@ -119,12 +125,15 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
         <Setter.Value>
           <ControlTemplate TargetType="Button">
             <Grid>
-              <Border x:Name="glow" CornerRadius="26" Background="{TemplateBinding Background}" Opacity="0" Margin="4">
+              <Border x:Name="glow" CornerRadius="26" Background="{TemplateBinding Background}" Opacity="0.35" Margin="4">
                 <Border.Effect><BlurEffect Radius="22"/></Border.Effect>
               </Border>
               <Border x:Name="b" CornerRadius="26" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" RenderTransformOrigin="0.5,0.5">
                 <Border.RenderTransform><ScaleTransform/></Border.RenderTransform>
                 <Grid>
+                  <Border CornerRadius="26" IsHitTestVisible="False">
+                    <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#59FFFFFF" Offset="0"/><GradientStop Color="#00FFFFFF" Offset="0.55"/><GradientStop Color="#1F000000" Offset="1"/></LinearGradientBrush></Border.Background>
+                  </Border>
                   <Border x:Name="luz" CornerRadius="26" Background="#FFFFFF" Opacity="0"/>
                   <Border x:Name="off" CornerRadius="26" Background="#4A4170" Opacity="0"/>
                   <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="18,0">
@@ -138,13 +147,13 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
               <Trigger Property="Tag" Value="{x:Null}"><Setter TargetName="ico" Property="Visibility" Value="Collapsed"/></Trigger>
               <Trigger Property="IsMouseOver" Value="True">
                 <Trigger.EnterActions><BeginStoryboard><Storyboard>
-                  <DoubleAnimation Storyboard.TargetName="glow" Storyboard.TargetProperty="Opacity" To="0.6" Duration="0:0:0.2"/>
+                  <DoubleAnimation Storyboard.TargetName="glow" Storyboard.TargetProperty="Opacity" To="0.85" Duration="0:0:0.2"/>
                   <DoubleAnimation Storyboard.TargetName="luz" Storyboard.TargetProperty="Opacity" To="0.14" Duration="0:0:0.2"/>
                   <DoubleAnimation Storyboard.TargetName="b" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.025" Duration="0:0:0.2"/>
                   <DoubleAnimation Storyboard.TargetName="b" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.025" Duration="0:0:0.2"/>
                 </Storyboard></BeginStoryboard></Trigger.EnterActions>
                 <Trigger.ExitActions><BeginStoryboard><Storyboard>
-                  <DoubleAnimation Storyboard.TargetName="glow" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.3"/>
+                  <DoubleAnimation Storyboard.TargetName="glow" Storyboard.TargetProperty="Opacity" To="0.35" Duration="0:0:0.3"/>
                   <DoubleAnimation Storyboard.TargetName="luz" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.3"/>
                   <DoubleAnimation Storyboard.TargetName="b" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.3"/>
                   <DoubleAnimation Storyboard.TargetName="b" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.3"/>
@@ -166,8 +175,8 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
               </Trigger>
               <Trigger Property="IsEnabled" Value="False">
                 <Setter TargetName="off" Property="Opacity" Value="1"/>
-                <Setter TargetName="ico" Property="Foreground" Value="#B0B0B8"/>
-                <Setter TargetName="cp" Property="TextElement.Foreground" Value="#B0B0B8"/>
+                <Setter TargetName="ico" Property="Foreground" Value="{DynamicResource T2}"/>
+                <Setter TargetName="cp" Property="TextElement.Foreground" Value="{DynamicResource T2}"/>
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -203,7 +212,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
         <Setter.Value>
           <ControlTemplate TargetType="Slider">
             <Grid Height="22">
-              <Border Height="6" CornerRadius="3" Background="#2A2A30" VerticalAlignment="Center"/>
+              <Border Height="6" CornerRadius="3" Background="{DynamicResource Linha}" VerticalAlignment="Center"/>
               <Track x:Name="PART_Track">
                 <Track.DecreaseRepeatButton>
                   <RepeatButton Command="Slider.DecreaseLarge" Height="6">
@@ -220,7 +229,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
                     <Thumb.Template><ControlTemplate TargetType="Thumb">
                       <Grid>
                         <Ellipse x:Name="aura" Fill="{DynamicResource Acento}" Opacity="0" Margin="-7" RenderTransformOrigin="0.5,0.5"/>
-                        <Ellipse x:Name="bola" Fill="#FFF6E4" Stroke="{DynamicResource Acento}" StrokeThickness="3" RenderTransformOrigin="0.5,0.5">
+                        <Ellipse x:Name="bola" Fill="{DynamicResource T0}" Stroke="{DynamicResource Acento}" StrokeThickness="3" RenderTransformOrigin="0.5,0.5">
                           <Ellipse.RenderTransform><ScaleTransform/></Ellipse.RenderTransform>
                         </Ellipse>
                       </Grid>
@@ -258,7 +267,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
     <!-- Segmentos de FPS: texto sobre a pastilha que desliza -->
     <Style x:Key="Chip" TargetType="Button">
       <Setter Property="Cursor" Value="Hand"/>
-      <Setter Property="Foreground" Value="#C8C8D0"/>
+      <Setter Property="Foreground" Value="{DynamicResource T1}"/>
       <Setter Property="FontSize" Value="12"/>
       <Setter Property="Template">
         <Setter.Value>
@@ -327,33 +336,37 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
     </Style>
   </Window.Resources>
 
-  <Border x:Name="Raiz" Background="#0B0B0D" CornerRadius="24">
+  <Border x:Name="Raiz" Background="{DynamicResource Fundo}" CornerRadius="32" Margin="1">
     <Grid x:Name="Conteudo">
+      <Border x:Name="Filete" CornerRadius="32" BorderBrush="{DynamicResource Acento}" BorderThickness="1.2" Opacity="0.55" IsHitTestVisible="False" Panel.ZIndex="5"/>
       <StackPanel>
         <!-- Topo: arte da Paimon, nome do elemento gigante e apagado, FPS em destaque -->
-        <Grid x:Name="Barra" Height="176" Background="Transparent" ClipToBounds="True">
+        <Grid x:Name="Barra" Height="176" Background="Transparent">
           <Rectangle Fill="{DynamicResource Acento}" Opacity="0.10"/>
           <TextBlock x:Name="TxtElem" Text="GEO" FontSize="120" FontWeight="Black" Foreground="{DynamicResource Acento}" Opacity="0.13"
                      Margin="-6,-14,0,0" IsHitTestVisible="False"/>
-          <Grid x:Name="Medalhao" Width="150" Height="150" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,28,6" ToolTip="Genshin Unlocker FPS">
-            <Ellipse Fill="{DynamicResource Acento}" Opacity="0.35" Margin="18"><Ellipse.Effect><BlurEffect Radius="40"/></Ellipse.Effect></Ellipse>
-            <Ellipse Width="128" Height="128" Fill="#0B0B0D"/>
-            <Image x:Name="Arte" Width="120" Height="120" Stretch="UniformToFill">
-              <Image.Clip><EllipseGeometry Center="60,60" RadiusX="60" RadiusY="60"/></Image.Clip>
+          <Grid x:Name="Medalhao" Width="200" Height="200" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,-4,-14" ToolTip="Genshin Unlocker FPS" IsHitTestVisible="False">
+            <Ellipse Fill="{DynamicResource Acento}" Opacity="0.55" Margin="40"><Ellipse.Effect><BlurEffect Radius="60"/></Ellipse.Effect></Ellipse>
+            <Image x:Name="Arte" Width="176" Height="176" Stretch="UniformToFill">
+              <Image.OpacityMask>
+                <RadialGradientBrush GradientOrigin="0.5,0.45" Center="0.5,0.45" RadiusX="0.5" RadiusY="0.5">
+                  <GradientStop Color="#FF000000" Offset="0.45"/><GradientStop Color="#99000000" Offset="0.7"/><GradientStop Color="#00000000" Offset="1"/>
+                </RadialGradientBrush>
+              </Image.OpacityMask>
             </Image>
-            <Ellipse Width="128" Height="128" Stroke="{DynamicResource Acento}" StrokeThickness="3"/>
           </Grid>
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,10,0">
+            <Button x:Name="BtnModo" Style="{StaticResource BarraBtn}" FontFamily="Segoe MDL2 Assets" FontSize="11" Content="&#xE706;" ToolTip="Light / dark"/>
             <Button x:Name="BtnPainel" Style="{StaticResource BarraBtn}" FontFamily="Segoe MDL2 Assets" FontSize="9" Content="&#xE70D;" ToolTip="Show details"/>
             <Button x:Name="BtnMin" Style="{StaticResource BarraBtn}" FontFamily="Segoe MDL2 Assets" FontSize="9" Content="&#xE921;" ToolTip="Hide to the system tray"/>
             <Button x:Name="BtnFechar" Style="{StaticResource BarraBtn}" FontFamily="Segoe MDL2 Assets" FontSize="9" Content="&#xE8BB;" Tag="fechar" ToolTip="Exit"/>
           </StackPanel>
           <StackPanel x:Name="Pilula" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="22,0,0,18" MaxWidth="250">
             <StackPanel Orientation="Horizontal">
-              <TextBlock x:Name="TxtFps" FontFamily="Consolas" FontSize="54" FontWeight="Bold" Foreground="#FFFFFF"/>
+              <TextBlock x:Name="TxtFps" FontFamily="Consolas" FontSize="54" FontWeight="Bold" Foreground="{DynamicResource T0}"/>
               <TextBlock Text=" FPS" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Acento}" VerticalAlignment="Bottom" Margin="0,0,0,11"/>
             </StackPanel>
-            <TextBlock x:Name="TxtStatus" FontSize="12" Foreground="#B0B0B8" TextTrimming="CharacterEllipsis" Margin="2,-4,0,12"
+            <TextBlock x:Name="TxtStatus" FontSize="12" Foreground="{DynamicResource T2}" TextTrimming="CharacterEllipsis" Margin="2,-4,0,12"
                        ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
             <Button x:Name="BtnJogar" Style="{StaticResource Pilula}" Height="40" MinWidth="128" FontSize="14" HorizontalAlignment="Left" Tag="&#xE768;"/>
           </StackPanel>
@@ -361,9 +374,12 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
 
         <!-- O painel: abre ao clicar na seta, e sozinho durante a atualizacao -->
         <Border x:Name="Painel" Height="0" Opacity="0" ClipToBounds="True">
-          <Border x:Name="Cartao" Background="#0B0B0D" BorderBrush="#1AFFFFFF" BorderThickness="0,1,0,0" VerticalAlignment="Top">
+          <Border x:Name="Cartao" Background="{DynamicResource Fundo}" BorderBrush="#1AFFFFFF" BorderThickness="0,1,0,0" VerticalAlignment="Top">
           <Grid x:Name="CartaoGrid">
             
+            <Rectangle Height="140" VerticalAlignment="Top" Fill="{DynamicResource Acento}" IsHitTestVisible="False">
+              <Rectangle.OpacityMask><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#2A000000" Offset="0"/><GradientStop Color="#00000000" Offset="1"/></LinearGradientBrush></Rectangle.OpacityMask>
+            </Rectangle>
             <Canvas x:Name="Particulas" IsHitTestVisible="False"/>
           <StackPanel x:Name="PainelConteudo" Margin="18,16,18,18" VerticalAlignment="Top">
             <Grid>
@@ -374,14 +390,14 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
                       <StackPanel>
                         <StackPanel Orientation="Horizontal">
                           <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEA18;" FontSize="13" Foreground="{DynamicResource Acento}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                          <TextBlock Text="Smart App Control" FontSize="14" FontWeight="SemiBold" Foreground="#FFF6E4"/>
+                          <TextBlock Text="Smart App Control" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource T0}"/>
                         </StackPanel>
                         <TextBlock x:Name="TipSacEstado" FontWeight="SemiBold" Margin="0,8,0,0"/>
                         <TextBlock x:Name="TipSacTxt" TextWrapping="Wrap" Margin="0,4,0,0" LineHeight="17"/>
-                        <Border Height="1" Background="#26FFFFFF" Margin="0,10,0,8"/>
-                        <TextBlock TextWrapping="Wrap" Foreground="#8A8A94" FontSize="11" LineHeight="16"
+                        <Border Height="1" Background="{DynamicResource Botao}" Margin="0,10,0,8"/>
+                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource T3}" FontSize="11" LineHeight="16"
                                    Text="Windows Security › App &amp; browser control › Smart App Control"/>
-                        <TextBlock x:Name="TipSacReg" Foreground="#6E6E78" FontSize="11" FontFamily="Consolas" Margin="0,2,0,0"/>
+                        <TextBlock x:Name="TipSacReg" Foreground="{DynamicResource T4}" FontSize="11" FontFamily="Consolas" Margin="0,2,0,0"/>
                       </StackPanel>
                     </ToolTip>
                   </Border.ToolTip>
@@ -396,7 +412,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
                       <StackPanel>
                         <StackPanel Orientation="Horizontal">
                           <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE7FC;" FontSize="13" Foreground="{DynamicResource Acento}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                          <TextBlock Text="Genshin Impact" FontSize="14" FontWeight="SemiBold" Foreground="#FFF6E4"/>
+                          <TextBlock Text="Genshin Impact" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource T0}"/>
                         </StackPanel>
                         <TextBlock x:Name="TipJogoEstado" FontWeight="SemiBold" Margin="0,8,0,0"/>
                         <TextBlock x:Name="TipJogoTxt" TextWrapping="Wrap" Margin="0,4,0,0" LineHeight="17"/>
@@ -416,38 +432,38 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
               <Grid>
               <StackPanel x:Name="TelaChecando" Visibility="Collapsed" VerticalAlignment="Center">
                 <Grid Width="52" Height="52">
-                  <Ellipse Stroke="#2A2A30" StrokeThickness="5"/>
+                  <Ellipse Stroke="{DynamicResource Linha}" StrokeThickness="5"/>
                   <Ellipse x:Name="Arco" Stroke="{DynamicResource Acento}" StrokeThickness="5" StrokeDashArray="8 26" StrokeDashCap="Round" RenderTransformOrigin="0.5,0.5"/>
                 </Grid>
                 <TextBlock Text="Checking for updates" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Acento}" HorizontalAlignment="Center" Margin="0,14,0,0"/>
-                <TextBlock x:Name="TxtChecando" FontSize="12" Foreground="#8A8A94" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                <TextBlock x:Name="TxtChecando" FontSize="12" Foreground="{DynamicResource T3}" HorizontalAlignment="Center" Margin="0,4,0,0"/>
               </StackPanel>
 
               <StackPanel x:Name="TelaAtualizar" Visibility="Collapsed" VerticalAlignment="Center">
-                <Border Width="44" Height="44" CornerRadius="22" Background="#33FFFFFF">
+                <Border Width="44" Height="44" CornerRadius="22" Background="{DynamicResource BotaoLuz}">
                   <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE896;" FontSize="18" Foreground="{DynamicResource Acento}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
                 <TextBlock Text="Update available" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Acento}" HorizontalAlignment="Center" Margin="0,10,0,0"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,6,0,0">
-                  <TextBlock x:Name="TxtVerAtual" FontSize="28" FontWeight="SemiBold" Foreground="#8A8A94"/>
-                  <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE72A;" FontSize="16" Foreground="#8A8A94" VerticalAlignment="Center" Margin="14,4,14,0"/>
-                  <TextBlock x:Name="TxtVerNova" FontSize="28" FontWeight="Bold" Foreground="#FFF6E4"/>
+                  <TextBlock x:Name="TxtVerAtual" FontSize="28" FontWeight="SemiBold" Foreground="{DynamicResource T3}"/>
+                  <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE72A;" FontSize="16" Foreground="{DynamicResource T3}" VerticalAlignment="Center" Margin="14,4,14,0"/>
+                  <TextBlock x:Name="TxtVerNova" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource T0}"/>
                 </StackPanel>
-                <TextBlock FontSize="12" Foreground="#B0B0B8" TextWrapping="Wrap" TextAlignment="Center" Margin="0,8,0,0" LineHeight="17"
+                <TextBlock FontSize="12" Foreground="{DynamicResource T2}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,8,0,0" LineHeight="17"
                            Text="Genshin only launches when it is up to date. The download runs in the HoYoverse launcher, with protection kept on."/>
               </StackPanel>
 
               <StackPanel x:Name="TelaBaixando" Visibility="Collapsed" VerticalAlignment="Center">
-                <Border Width="44" Height="44" CornerRadius="22" Background="#1E1E24">
-                  <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE896;" FontSize="18" Foreground="#C8C8D0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <Border Width="44" Height="44" CornerRadius="22" Background="{DynamicResource Linha}">
+                  <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE896;" FontSize="18" Foreground="{DynamicResource T1}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
                 <TextBlock Text="Updating in the launcher" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Acento}" HorizontalAlignment="Center" Margin="0,10,0,0"/>
                 <Grid Height="6" Margin="10,16,10,0" ClipToBounds="True">
-                  <Border CornerRadius="3" Background="#2A2A30"/>
+                  <Border CornerRadius="3" Background="{DynamicResource Linha}"/>
                   <Border x:Name="Faixa" Width="110" CornerRadius="3" Background="{DynamicResource Acento}" HorizontalAlignment="Left"/>
                 </Grid>
-                <TextBlock x:Name="TxtBaixando" FontSize="12" Foreground="#B0B0B8" TextWrapping="Wrap" TextAlignment="Center" Margin="0,14,0,0" LineHeight="17"/>
-                <TextBlock x:Name="TxtConferido" FontSize="11" Foreground="#6E6E78" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                <TextBlock x:Name="TxtBaixando" FontSize="12" Foreground="{DynamicResource T2}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,14,0,0" LineHeight="17"/>
+                <TextBlock x:Name="TxtConferido" FontSize="11" Foreground="{DynamicResource T4}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
               </StackPanel>
 
               <StackPanel x:Name="TelaPronto" Visibility="Collapsed" VerticalAlignment="Center">
@@ -458,12 +474,12 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
                   </Border>
                 </Grid>
                 <TextBlock Text="Genshin updated!" FontSize="20" FontWeight="SemiBold" Foreground="#7FE0A8" HorizontalAlignment="Center" Margin="0,10,0,0"/>
-                <TextBlock x:Name="TxtPronto" FontSize="13" Foreground="#C8C8D0" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                <TextBlock x:Name="TxtPronto" FontSize="13" Foreground="{DynamicResource T1}" HorizontalAlignment="Center" Margin="0,4,0,0"/>
               </StackPanel>
 
               <StackPanel x:Name="TelaFps">
                 <Grid x:Name="Segmento" Height="36" Margin="0,0,0,12">
-                  <Border CornerRadius="18" Background="#0B0B0D" BorderBrush="#14FFFFFF" BorderThickness="1"/>
+                  <Border CornerRadius="18" Background="{DynamicResource Fundo}" BorderBrush="{DynamicResource QuadroBorda}" BorderThickness="1"/>
                   <Border x:Name="SegPastilha" CornerRadius="15" Margin="3" Background="{DynamicResource Acento}" HorizontalAlignment="Left" Opacity="0">
                     <Border.RenderTransform><TranslateTransform/></Border.RenderTransform>
                   </Border>
@@ -472,21 +488,21 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
                 <Slider x:Name="SlFps" Minimum="60" Maximum="1000" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="10" Margin="0,0,0,16"/>
                 <Grid x:Name="Passos" Margin="0">
                   <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-                  <Rectangle x:Name="LinhaBase" Grid.ColumnSpan="3" Height="2" Fill="#2A2A30" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="0,6,0,0"/>
+                  <Rectangle x:Name="LinhaBase" Grid.ColumnSpan="3" Height="2" Fill="{DynamicResource Linha}" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="0,6,0,0"/>
                   <Rectangle x:Name="Linha" Grid.ColumnSpan="3" Height="2" Fill="{DynamicResource Acento}" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="0,6,0,0" Width="0"/>
                   <StackPanel Grid.Column="0" HorizontalAlignment="Center">
-                    <Ellipse x:Name="P1" Width="14" Height="14"/><TextBlock Text="Launch" FontSize="11" Foreground="#8A8A94" Margin="0,4,0,0" HorizontalAlignment="Center"/></StackPanel>
+                    <Ellipse x:Name="P1" Width="14" Height="14"/><TextBlock Text="Launch" FontSize="11" Foreground="{DynamicResource T3}" Margin="0,4,0,0" HorizontalAlignment="Center"/></StackPanel>
                   <StackPanel Grid.Column="1" HorizontalAlignment="Center">
-                    <Ellipse x:Name="P2" Width="14" Height="14"/><TextBlock Text="Playing" FontSize="11" Foreground="#8A8A94" Margin="0,4,0,0" HorizontalAlignment="Center"/></StackPanel>
+                    <Ellipse x:Name="P2" Width="14" Height="14"/><TextBlock Text="Playing" FontSize="11" Foreground="{DynamicResource T3}" Margin="0,4,0,0" HorizontalAlignment="Center"/></StackPanel>
                   <StackPanel Grid.Column="2" HorizontalAlignment="Center">
-                    <Ellipse x:Name="P3" Width="14" Height="14"/><TextBlock Text="Close" FontSize="11" Foreground="#8A8A94" Margin="0,4,0,0" HorizontalAlignment="Center"/></StackPanel>
+                    <Ellipse x:Name="P3" Width="14" Height="14"/><TextBlock Text="Close" FontSize="11" Foreground="{DynamicResource T3}" Margin="0,4,0,0" HorizontalAlignment="Center"/></StackPanel>
                 </Grid>
               </StackPanel>
               </Grid>
             </Border>
 
             <Button x:Name="BtnSec" Style="{StaticResource Pilula}" Height="44" Margin="0,12,0,0" Visibility="Collapsed"
-                    Background="#26FFFFFF" BorderBrush="#33FFFFFF" Foreground="#E0E0E6" FontSize="14" FontWeight="Normal"/>
+                    Background="{DynamicResource Botao}" BorderBrush="{DynamicResource BotaoLuz}" Foreground="{DynamicResource T1}" FontSize="14" FontWeight="Normal"/>
 
             <Border Style="{StaticResource Vidro}" Margin="0,12,0,0">
               <StackPanel>
@@ -496,18 +512,18 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
                       <Border x:Name="h" CornerRadius="16" Background="#00FFFFFF" Padding="16,10">
                         <Grid>
                           <StackPanel Orientation="Horizontal">
-                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE81C;" FontSize="11" Foreground="#8A8A94" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                            <TextBlock Text="Recent sessions" FontSize="11" Foreground="#C8C8D0" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="TxtHistResumo" Text="{TemplateBinding Tag}" FontSize="11" Foreground="#6E6E78" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE81C;" FontSize="11" Foreground="{DynamicResource T3}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="Recent sessions" FontSize="11" Foreground="{DynamicResource T1}" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="TxtHistResumo" Text="{TemplateBinding Tag}" FontSize="11" Foreground="{DynamicResource T4}" VerticalAlignment="Center" Margin="10,0,0,0"/>
                           </StackPanel>
-                          <TextBlock x:Name="seta" FontFamily="Segoe MDL2 Assets" Text="&#xE70D;" FontSize="10" Foreground="#C8C8D0" HorizontalAlignment="Right" VerticalAlignment="Center"
+                          <TextBlock x:Name="seta" FontFamily="Segoe MDL2 Assets" Text="&#xE70D;" FontSize="10" Foreground="{DynamicResource T1}" HorizontalAlignment="Right" VerticalAlignment="Center"
                                      RenderTransformOrigin="0.5,0.5"/>
                         </Grid>
                       </Border>
                       <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                           <Trigger.EnterActions><BeginStoryboard><Storyboard>
-                            <ColorAnimation Storyboard.TargetName="h" Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" To="#14FFFFFF" Duration="0:0:0.15"/>
+                            <ColorAnimation Storyboard.TargetName="h" Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" To="#18808080" Duration="0:0:0.15"/>
                           </Storyboard></BeginStoryboard></Trigger.EnterActions>
                           <Trigger.ExitActions><BeginStoryboard><Storyboard>
                             <ColorAnimation Storyboard.TargetName="h" Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" To="#00FFFFFF" Duration="0:0:0.25"/>
@@ -520,11 +536,11 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
                 <Border x:Name="HistCorpo" Height="0" ClipToBounds="True" Opacity="0">
                   <StackPanel x:Name="HistConteudo" Margin="16,0,16,12" VerticalAlignment="Top">
                     <Grid>
-                      <TextBlock Text="Hours played · last 7 days" FontSize="11" Foreground="#8A8A94"/>
+                      <TextBlock Text="Hours played · last 7 days" FontSize="11" Foreground="{DynamicResource T3}"/>
                       <TextBlock x:Name="TxtGrafico" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Acento}" HorizontalAlignment="Right"/>
                     </Grid>
                     <Grid x:Name="Grafico" Height="78" Margin="0,8,0,12"/>
-                    <TextBlock x:Name="TxtHist" FontFamily="Consolas" FontSize="11" Foreground="#C8C8D0" LineHeight="17"/>
+                    <TextBlock x:Name="TxtHist" FontFamily="Consolas" FontSize="11" Foreground="{DynamicResource T1}" LineHeight="17"/>
                   </StackPanel>
                 </Border>
               </StackPanel>
@@ -778,12 +794,12 @@ function Desenhar-Grafico {
         $col = New-Object Windows.Controls.DockPanel; [Windows.Controls.Grid]::SetColumn($col, $i); $col.Background = B '#00000000'
         $rot = New-Object Windows.Controls.TextBlock
         $rot.Text = $d.ToString('ddd', $enUS); $rot.FontSize = 10; $rot.HorizontalAlignment = 'Center'; $rot.Margin = '0,4,0,0'
-        if ($d -eq $hoje) { $rot.SetResourceReference([Windows.Controls.TextBlock]::ForegroundProperty, 'Acento'); $rot.FontWeight = 'SemiBold' } else { $rot.Foreground = B '#8A8A94' }
+        if ($d -eq $hoje) { $rot.SetResourceReference([Windows.Controls.TextBlock]::ForegroundProperty, 'Acento'); $rot.FontWeight = 'SemiBold' } else { $rot.Foreground = $win.Resources['T3'] }
         [Windows.Controls.DockPanel]::SetDock($rot, 'Bottom'); [void]$col.Children.Add($rot)
         $bar = New-Object Windows.Controls.Border
         $bar.Width = 12; $bar.CornerRadius = '6'; $bar.VerticalAlignment = 'Bottom'; $bar.HorizontalAlignment = 'Center'
         if ($h -gt 0) { $bar.SetResourceReference([Windows.Controls.Border]::BackgroundProperty, 'Acento'); $bar.Opacity = $(if ($d -eq $hoje) { 0.95 } else { 0.6 }) }
-        else { $bar.Background = B '#26262C'; $bar.Opacity = 1 }
+        else { $bar.Background = $win.Resources['Linha']; $bar.Opacity = 1 }
         $bar.Tag = [math]::Max(12.0, 52 * $h / $max); $bar.Height = $bar.Tag
         $col.ToolTip = "$($d.ToString('dddd dd/MM', $enUS)) · $(Texto-Horas $h)"
         [Windows.Controls.ToolTipService]::SetInitialShowDelay($col, 100)
@@ -855,15 +871,12 @@ public static void Acrilico(IntPtr h, uint cor) {
 '@
 }
 function Ajustar-Forma {
-    # recorta a janela num retangulo arredondado unico (topo + painel)
+    # a janela e transparente fora do cartao: os cantos ficam suaves sem recorte (SetWindowRgn serrilhava)
     $ui.CartaoGrid.Clip = $null
-    if ($env:GUF_SHOT -or -not $script:hwnd) { return }
-    $m = [Windows.PresentationSource]::FromVisual($win).CompositionTarget.TransformToDevice.M11
-    $w = [int][math]::Round($win.ActualWidth * $m); $h = [int][math]::Round(($ui.Barra.ActualHeight + $ui.Painel.ActualHeight) * $m)
-    $rg = [GUF.Vidro]::CreateRoundRectRgn(0, 0, $w + 1, $h + 1, [int](48 * $m), [int](48 * $m))
-    [void][GUF.Vidro]::SetWindowRgn($script:hwnd, $rg, $true)
+    $ui.Conteudo.Clip = New-Object Windows.Media.RectangleGeometry((New-Object Windows.Rect(0, 0, $ui.Conteudo.ActualWidth, $ui.Conteudo.ActualHeight)), 31, 31)
 }
 $ui.Painel.Add_SizeChanged({ Ajustar-Forma })
+$ui.Conteudo.Add_SizeChanged({ Ajustar-Forma })
 $win.Add_SizeChanged({ Ajustar-Forma })
 $win.Add_SourceInitialized({
     $script:hwnd = (New-Object Windows.Interop.WindowInteropHelper $win).Handle
@@ -1067,7 +1080,7 @@ function Linhas-Passos($n) {
     @(0, 0, $cw, (2 * $cw))[$n]
 }
 function Etapas {
-    $on = (Acento); $off = B '#2A2A30'
+    $on = (Acento); $off = $win.Resources['Linha']
     $n = switch ($script:fase) { 'esperando' {1} 'jogando' {2} 'fim' {3} default {0} }
     $ui.P1.Fill = if ($n -ge 1) { $on } else { $off }
     $ui.P2.Fill = if ($n -ge 2) { $on } else { $off }
@@ -1095,7 +1108,7 @@ function Atualizar {
         $ui.TxtJogo.Foreground = (Acento); $ui.IcoJogo.Foreground = (Acento)
     } else {
         $ui.SeloJogo.Background = B '#26FFFFFF'; $ui.TxtJogo.Text = 'Genshin closed'
-        $ui.TxtJogo.Foreground = B '#C8C8D0'; $ui.IcoJogo.Foreground = B '#C8C8D0'
+        $ui.TxtJogo.Foreground = $win.Resources['T1']; $ui.IcoJogo.Foreground = $win.Resources['T1']
     }
     # dicas dos selos
     if ($sac -eq 0) {
@@ -1110,7 +1123,7 @@ function Atualizar {
         $ui.TipJogoEstado.Text = 'Running'; $ui.TipJogoEstado.Foreground = (Acento)
         $ui.TipJogoTxt.Text = "GenshinImpact.exe is open, capped at $([int]$ui.SlFps.Value) FPS by the Unlocker."
     } else {
-        $ui.TipJogoEstado.Text = 'Closed'; $ui.TipJogoEstado.Foreground = B '#C8C8D0'
+        $ui.TipJogoEstado.Text = 'Closed'; $ui.TipJogoEstado.Foreground = $win.Resources['T1']
         $ui.TipJogoTxt.Text = 'GenshinImpact.exe is not running. Click Play to launch it through the FPS Unlocker.'
     }
     # selo pula quando o estado muda
@@ -1184,8 +1197,8 @@ $ui.BtnJogar.Add_Click({
 # Botao da esquerda: Agora nao / Cancelar / Depois
 $ui.BtnSec.Add_Click({
     switch ($script:tela) {
-        'atualizar' { Ir 'inicio'; $ui.TxtStatus.Foreground = B '#B0B0B8'; $ui.TxtStatus.Text = "Launch canceled: Genshin needs $($script:nova)." }
-        'baixando'  { Ir 'inicio'; $ui.TxtStatus.Foreground = B '#B0B0B8'; $ui.TxtStatus.Text = 'Stopped waiting for the update. Click Play to check again.' }
+        'atualizar' { Ir 'inicio'; $ui.TxtStatus.Foreground = $win.Resources['T2']; $ui.TxtStatus.Text = "Launch canceled: Genshin needs $($script:nova)." }
+        'baixando'  { Ir 'inicio'; $ui.TxtStatus.Foreground = $win.Resources['T2']; $ui.TxtStatus.Text = 'Stopped waiting for the update. Click Play to check again.' }
         'pronto'    { Sair-Pronto; Ir 'inicio'; $ui.TxtStatus.Foreground = B '#7FE0A8'; $ui.TxtStatus.Text = "Genshin $($script:nova) is ready to play." }
     }
     Atualizar
@@ -1194,7 +1207,7 @@ $ui.BtnSec.Add_Click({
 function Comecar-Jogo {
     $ui.BtnJogar.IsEnabled = $false; $ui.SlFps.IsEnabled = $false
     $ui.BtnJogar.Content = 'Launching...'
-    $ui.TxtStatus.Foreground = B '#B0B0B8'; $ui.TxtStatus.Text = 'Turning protection off...'
+    $ui.TxtStatus.Foreground = $win.Resources['T2']; $ui.TxtStatus.Text = 'Turning protection off...'
     Set-SAC 0
     Log "Session started at $([int]$ui.SlFps.Value) FPS"
     if (-not $env:GUF_PREVIEW) { Start-Process -FilePath $unlocker -WorkingDirectory $src }
@@ -1238,6 +1251,25 @@ $ui.TxtFps.Text = "$([int]$ui.SlFps.Value)"
 $ui.BtnJogar.Content = "Play"
 $ui.TxtStatus.Text = 'Ready to play.'
 Aplicar-Tema $script:estado['tema'] $false
+# ---------- Claro / escuro: segue o Windows ate a pessoa escolher no botao sol/lua ----------
+$modos = @{
+    escuro = @{ T0='#FFFFFF'; T1='#D0D0D8'; T2='#B4B4BE'; T3='#8E8E98'; T4='#707080'; Fundo='#17171C'; Quadro='#202027'; QuadroBorda='#1AFFFFFF'; Linha='#2E2E36'; Botao='#26FFFFFF'; BotaoLuz='#33FFFFFF'; Dica='#F21C1C22'; DicaBorda='#40FFFFFF' }
+    claro  = @{ T0='#1E1A12'; T1='#3A3222'; T2='#5A503C'; T3='#857A62'; T4='#A0957C'; Fundo='#FAF6EC'; Quadro='#FFFFFF'; QuadroBorda='#1F5A4A2A'; Linha='#E4DAC4'; Botao='#145A4A2A'; BotaoLuz='#225A4A2A'; Dica='#F8FFFDF7'; DicaBorda='#335A4A2A' }
+}
+function Modo-Windows {
+    try { if ((Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -ErrorAction Stop).AppsUseLightTheme -eq 1) { return 'claro' } } catch {}
+    'escuro'
+}
+function Aplicar-Modo($modo) {
+    $script:modo = $modo
+    foreach ($k in $modos[$modo].Keys) { $win.Resources[$k] = B $modos[$modo][$k] }
+    if ($script:pronto) { Desenhar-Grafico; $script:etapaAnt = $null; Atualizar }
+    $ui.BtnModo.Content = if ($modo -eq 'claro') { [char]0xE708 } else { [char]0xE706 }   # lua no claro, sol no escuro
+    $ui.BtnModo.ToolTip = if ($modo -eq 'claro') { 'Switch to dark' } else { 'Switch to light' }
+}
+$m0 = $script:estado['modo']; if ($env:GUF_MODO) { $m0 = $env:GUF_MODO }
+Aplicar-Modo $(if ($m0 -in 'claro', 'escuro') { $m0 } else { Modo-Windows })
+$ui.BtnModo.Add_Click({ $n = if ($script:modo -eq 'claro') { 'escuro' } else { 'claro' }; Aplicar-Modo $n; Salvar-Estado 'modo' $n; Pulsar $ui.BtnModo 1.2 })
 if ($env:GUF_TEMA) { Aplicar-Tema $env:GUF_TEMA $false }   # fotos do README
 Marcar-Chip; Criar-Particulas
 $script:pronto = $true
