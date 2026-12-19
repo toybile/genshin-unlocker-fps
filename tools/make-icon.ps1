@@ -1,7 +1,7 @@
-# Gera o icone do app: quadrado roxo com um raio dourado.
-#   src/app.ico         icone normal (atalho, bandeja, janela)
-#   src/app-pronto.ico  mesmo icone com bolinha verde (atualizacao pronta)
-#   src/app.png         256 px, para a janela WPF
+﻿# Builds the app icon: a purple square with a golden lightning bolt.
+#   src/app.ico         regular icon (shortcut, tray, window)
+#   src/app-pronto.ico  same icon with a green dot (update finished)
+#   src/app.png         256 px, for the WPF window
 Add-Type -AssemblyName System.Drawing
 $src = Join-Path (Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)) 'src'
 
@@ -10,14 +10,14 @@ function Desenhar([int]$t, [bool]$pronto) {
     $g = [Drawing.Graphics]::FromImage($bmp)
     $g.SmoothingMode = 'AntiAlias'; $g.Clear([Drawing.Color]::Transparent)
     $k = $t / 256.0
-    # fundo: quadrado arredondado roxo
+    # background: rounded purple square
     $r = 56 * $k; $m = 8 * $k; $w = $t - 2 * $m
     $p = New-Object Drawing.Drawing2D.GraphicsPath
     $p.AddArc($m, $m, $r, $r, 180, 90); $p.AddArc($m + $w - $r, $m, $r, $r, 270, 90)
     $p.AddArc($m + $w - $r, $m + $w - $r, $r, $r, 0, 90); $p.AddArc($m, $m + $w - $r, $r, $r, 90, 90); $p.CloseFigure()
     $fundo = New-Object Drawing.Drawing2D.LinearGradientBrush ([Drawing.PointF]::new(0, 0)), ([Drawing.PointF]::new($t, $t)), ([Drawing.Color]::FromArgb(74, 52, 160)), ([Drawing.Color]::FromArgb(28, 20, 64))
     $g.FillPath($fundo, $p)
-    # raio dourado
+    # golden bolt
     $pts = @(@(150, 30), @(66, 142), @(120, 142), @(100, 228), @(192, 108), @(136, 108), @(166, 30)) | ForEach-Object { [Drawing.PointF]::new($_[0] * $k, $_[1] * $k) }
     $ouro = New-Object Drawing.Drawing2D.LinearGradientBrush ([Drawing.PointF]::new(0, 30 * $k)), ([Drawing.PointF]::new(0, 228 * $k)), ([Drawing.Color]::FromArgb(255, 226, 160)), ([Drawing.Color]::FromArgb(214, 160, 70))
     $g.FillPolygon($ouro, $pts)
@@ -31,7 +31,7 @@ function Desenhar([int]$t, [bool]$pronto) {
 
 function Salvar-Ico($caminho, [bool]$pronto) {
     $tamanhos = 16, 24, 32, 48, 64, 256
-    # 256 px vai em PNG; os menores em BMP 32 bits, que o System.Drawing (bandeja) lê sem erro
+    # 256 px is stored as PNG; smaller sizes as 32-bit BMP, which System.Drawing (tray) reads without errors
     $pngs = foreach ($t in $tamanhos) {
         $bmp = Desenhar $t $pronto; $ms = New-Object IO.MemoryStream
         if ($t -ge 256) { $bmp.Save($ms, 'Png') } else {
@@ -60,4 +60,4 @@ function Salvar-Ico($caminho, [bool]$pronto) {
 Salvar-Ico (Join-Path $src 'app.ico') $false
 Salvar-Ico (Join-Path $src 'app-pronto.ico') $true
 (Desenhar 256 $false).Save((Join-Path $src 'app.png'), 'Png')
-Write-Host "Icones gerados em $src"
+Write-Host "Icons written to $src"
