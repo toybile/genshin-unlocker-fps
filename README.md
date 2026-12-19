@@ -1,151 +1,151 @@
 # Genshin Unlocker FPS
 
-Um app para jogar Genshin Impact acima de 120 FPS com o
-[genshin-fps-unlock](https://github.com/34736384/genshin-fps-unlock) sem
-precisar mexer na proteção do Windows na mão a cada partida.
+An app to play Genshin Impact above 120 FPS with
+[genshin-fps-unlock](https://github.com/34736384/genshin-fps-unlock) without
+touching Windows protection by hand before every session.
 
-O app fica em inglês. Ao clicar em **Play**, ele:
+When you click **Play**, it:
 
-1. desliga o **Controle Inteligente de Aplicativos** (Smart App Control) do Windows;
-2. abre o FPS Unlocker, que abre o Genshin com o FPS escolhido;
-3. espera o jogo fechar (ou o botão **Close the game**);
-4. fecha o Unlocker e **religa a proteção**, confirmando na tela se ela voltou mesmo.
+1. turns off Windows **Smart App Control**;
+2. opens the FPS Unlocker, which launches Genshin at the FPS you picked;
+3. waits for the game to close (or for the **Close the game** button);
+4. closes the Unlocker and **turns protection back on**, showing on screen whether it really came back.
 
-## Telas
+## Screens
 
-| Pronto para jogar | Durante a partida | Partida encerrada |
+| Ready to play | In game | Session over |
 |---|---|---|
 | <img src="docs/1-inicio.png" width="260"> | <img src="docs/2-jogando.png" width="260"> | <img src="docs/3-fim.png" width="260"> |
 
-| Proteção ficou desligada | Confirmação ao fechar o jogo | Confirmação ao sair do app |
+| Protection was left off | Confirm closing the game | Confirm exiting the app |
 |---|---|---|
 | <img src="docs/4-religar.png" width="260"> | <img src="docs/5-confirmar-fechar.png" width="260"> | <img src="docs/6-confirmar-sair.png" width="260"> |
 
-### Quando há atualização do Genshin
+### When Genshin has an update
 
-| Procurando | Atualização disponível | Atualizando no launcher | Atualizado |
+| Checking | Update available | Updating in the launcher | Updated |
 |---|---|---|---|
 | <img src="docs/7-procurando.png" width="200"> | <img src="docs/8-atualizacao.png" width="200"> | <img src="docs/9-atualizando.png" width="200"> | <img src="docs/10-atualizado.png" width="200"> |
 
-Enquanto o launcher baixa, o app confere a versão instalada a cada 3 segundos (pode ficar
-na bandeja). Quando a atualização termina, ele avisa de vários jeitos ao mesmo tempo: a
-janela volta sozinha para a frente, toca um som, o botão na barra de tarefas pisca, o ícone
-ganha uma bolinha verde (na barra e na bandeja) e aparece um balão do Windows.
+While the launcher downloads, the app checks the installed version every 3 seconds (it can
+stay in the tray). When the update finishes, it lets you know in several ways at once: the
+window comes back to the front, a sound plays, the taskbar button flashes, the icon gets a
+green dot (taskbar and tray) and a Windows balloon shows up.
 
-O app tem ícone próprio (raio dourado em fundo roxo), para não confundir com o FPS Unlocker,
-que usa a Paimon. Para gerar de novo os ícones: `tools/gerar-icone.ps1`.
+The app has its own icon (a golden bolt on purple), so it is not confused with the FPS
+Unlocker, which uses Paimon. To rebuild the icons: `tools/make-icon.ps1`.
 
-- **Durante a partida**, o botão vira **Close the game**: fecha o Genshin e religa a proteção.
-- **Turn protection on** aparece se o app foi fechado à força no meio de uma partida.
+- **In game**, the button becomes **Close the game**: it closes Genshin and turns protection back on.
+- **Turn protection on** shows up if the app was killed in the middle of a session.
 
-## Por que isso existe
+## Why this exists
 
-O Genshin limita o jogo a 120 FPS. O FPS Unlocker passa desse limite escrevendo
-na memória do jogo, e por isso o Windows o trata como software suspeito. Há
-duas proteções diferentes envolvidas, e cada uma pede uma solução diferente.
+Genshin caps the game at 120 FPS. The FPS Unlocker gets past that cap by writing
+to the game's memory, so Windows treats it as suspicious software. Two different
+protections are involved, and each needs a different fix.
 
-### Microsoft Defender (antivírus)
+### Microsoft Defender (antivirus)
 
-O Defender detecta o Unlocker como `HackTool` e pode apagar o arquivo sem
-avisar. Para evitar isso, crie uma **exclusão só para a pasta do Unlocker**:
+Defender flags the Unlocker as `HackTool` and may delete the file without
+warning. To avoid that, add an **exclusion for the Unlocker folder only**:
 
-Segurança do Windows → Proteção contra vírus e ameaças → Gerenciar
-configurações → Exclusões → Adicionar uma exclusão → **Pasta** → escolha a
-pasta `src` deste projeto.
+Windows Security → Virus & threat protection → Manage settings → Exclusions →
+Add an exclusion → **Folder** → pick this project's `src` folder.
 
-O Defender continua protegendo o resto do PC; só deixa de verificar essa
-pasta. Por isso, mantenha nela apenas os arquivos do projeto. Para desfazer,
-remova a exclusão na mesma tela.
+Defender keeps protecting the rest of the PC; it just stops scanning that
+folder. So keep only the project files in it. To undo, remove the exclusion on
+the same screen.
 
-### Controle Inteligente de Aplicativos (Smart App Control)
+### Smart App Control
 
-É a proteção que mostra o erro:
+This is the protection behind the error:
 
 > Failed to load stub module … An Application Control policy has blocked this file. Malicious binary reputation.
 
-Ela bloqueia programas com má reputação e **não aceita exceções por arquivo
-ou pasta**: ou está ligada para tudo, ou desligada. A exclusão do Defender
-não vale para ela.
+It blocks programs with a bad reputation and **does not accept per-file or
+per-folder exceptions**: it is either on for everything or off. The Defender
+exclusion does not apply to it.
 
-Este app a desliga só durante a partida e a religa quando o jogo fecha,
-alterando `HKLM\SYSTEM\CurrentControlSet\Control\CI\Policy\VerifiedAndReputablePolicyState`
-(0 = desligada, 1 = ligada) e aplicando a mudança com `CiTool.exe -r`.
-Por isso o app pede permissão de administrador ao abrir.
+This app turns it off only during the session and back on when the game closes,
+by changing `HKLM\SYSTEM\CurrentControlSet\Control\CI\Policy\VerifiedAndReputablePolicyState`
+(0 = off, 1 = on) and applying it with `CiTool.exe -r`.
+That is why the app asks for administrator rights when it opens.
 
-**Cuidados:**
+**Be careful:**
 
-- Enquanto o jogo está aberto, o PC fica sem essa proteção. Não instale nem
-  abra outros programas desconhecidos durante a partida.
-- Se o app for fechado à força (ou o PC desligar) no meio da partida, a
-  proteção pode ficar desligada. Ao abrir de novo, o app avisa e o botão vira
-  **Turn protection on**. Também dá para religar em Segurança do Windows →
-  Controle de aplicativos e navegador.
-- Em algumas versões do Windows 11, o Controle Inteligente desligado não pode
-  ser religado sem reinstalar o sistema. Este app foi testado no Windows 11
-  26H2, em que religar funciona.
+- While the game is open, the PC runs without this protection. Do not install or
+  open other unknown programs during a session.
+- If the app is killed (or the PC shuts down) mid-session, protection may stay
+  off. When you open the app again, it warns you and the button becomes
+  **Turn protection on**. You can also turn it back on in Windows Security →
+  App & browser control.
+- On some Windows 11 builds, Smart App Control cannot be turned back on once off
+  without reinstalling Windows. This app was tested on Windows 11 26H2, where
+  turning it back on works.
 
-### Conta do jogo
+### Your game account
 
-Usar o FPS Unlocker viola os termos de uso da HoYoverse. Não há relatos
-conhecidos de banimento por ele, mas o risco é de quem usa.
+Using the FPS Unlocker breaks HoYoverse's terms of service. There are no known
+reports of bans for it, but the risk is yours.
 
-## Instalação
+## Installation
 
-1. Baixe a última release do
+1. Download the latest release of
    [genshin-fps-unlock](https://github.com/34736384/genshin-fps-unlock/releases)
-   e coloque `unlockfps_nc.exe` e `UnlockerStub.dll` na pasta `src`. Esses
-   arquivos não estão no repositório.
-2. Crie a exclusão do Defender para a pasta `src` (veja acima).
-3. Em `src/fps_config.json`, ajuste `GamePath` para o `GenshinImpact.exe` da
-   sua instalação.
-4. Crie o atalho de abertura (rode uma vez no PowerShell, dentro da pasta do projeto):
+   and put `unlockfps_nc.exe` and `UnlockerStub.dll` in the `src` folder. These
+   files are not in the repository.
+2. Add the Defender exclusion for the `src` folder (see above).
+3. In `src/fps_config.json`, set `GamePath` to the `GenshinImpact.exe` of your
+   install.
+4. Create the shortcut (run once in PowerShell, inside the project folder):
 
    ```powershell
-   .\criar-atalho.ps1
+   .\create-shortcut.ps1
    ```
 
-5. Abra pelo atalho **Genshin Unlocker FPS** e aceite o aviso de administrador.
+5. Open the **Genshin Unlocker FPS** shortcut and accept the administrator prompt.
 
-## Uso
+## Usage
 
-- Escolha o FPS nos atalhos (60, 144, 240, 300, 500, 1000) ou no controle
-  deslizante (de 60 a 1000, de 1 em 1). O valor é gravado em `src/fps_config.json`.
-- Clique em **Play**. Antes de tudo, o app compara a versão instalada (`config.ini`
-  da pasta do jogo) com a versão atual no servidor público da HoYoverse. Se houver
-  atualização, a tela mostra as duas versões e pergunta se você quer baixar:
-  - **Update** abre o launcher da HoYoverse pela Epic, onde fica o botão de
-    atualizar, e passa para a tela de espera. A proteção do Windows continua ligada
-    durante o download. Nela, **Notify me when done** esconde o app na bandeja e **Cancel** para
-    de esperar. Quando termina, **Play now** abre o jogo e **Later** volta ao início.
-  - **Not now** cancela a partida, porque o Genshin não abre desatualizado.
-  - Sem internet, a checagem é pulada e o jogo abre normalmente.
-- As etapas Abrir → Jogando → Fechar acendem conforme a partida.
-- O botão **—** esconde o app na bandeja do sistema (setinha **^** da barra de
-  tarefas). Ele continua acompanhando o jogo e avisa num balão quando religa a
-  proteção. Clique no ícone para reabrir; com o botão direito há **Open** e **Exit**.
-  O **×** encerra o app.
-- Para sair, feche o jogo normalmente ou clique em **Close the game**.
-- Passe o mouse nos selos do topo para ver o que cada um significa: o de proteção
-  explica que é o **Smart App Control**, se está ligado ou desligado, onde fica no
-  Windows e o valor no registro; o do jogo diz se o `GenshinImpact.exe` está aberto.
-- **Recent sessions** é recolhível: clique na barra para abrir ou fechar. Dentro há um
-  gráfico com as horas jogadas nos últimos 7 dias (passe o mouse numa barra para ver o
-  total do dia). O histórico fica salvo em `src/historico.log` (fora do repositório).
-- **Temas de elemento:** as bolinhas à direita dos selos trocam a cor de destaque
+- Pick the FPS with the presets (60, 144, 240, 300, 500, 1000) or the slider
+  (60 to 1000, in steps of 1). The value is saved in `src/fps_config.json`.
+- Click **Play**. First, the app compares the installed version (`config.ini` in the
+  game folder) with the current version on HoYoverse's public server. If there is an
+  update, the screen shows both versions and asks whether to download it:
+  - **Update** opens the HoYoverse launcher through Epic, where the update button is,
+    and moves to the waiting screen. Windows protection stays on during the download.
+    There, **Notify me when done** hides the app in the tray and **Cancel** stops
+    waiting. When it is done, **Play now** opens the game and **Later** goes back home.
+  - **Not now** cancels the session, because Genshin will not open while outdated.
+  - Without internet, the check is skipped and the game opens normally.
+- The Launch → Playing → Close steps light up as the session goes.
+- The **—** button hides the app in the system tray (the **^** arrow on the taskbar).
+  It keeps following the game and shows a balloon when it turns protection back on.
+  Click the icon to reopen; right-click for **Open** and **Exit**. The **×** quits the app.
+- To finish, close the game normally or click **Close the game**.
+- Hover the top badges to see what each one means: the protection badge explains it is
+  **Smart App Control**, whether it is on or off, where it lives in Windows and the
+  registry value; the game badge says whether `GenshinImpact.exe` is running.
+- **Recent sessions** is collapsible: click the bar to open or close it. Inside there is
+  a chart of hours played over the last 7 days (hover a bar for the day's total). The
+  history is stored in `src/historico.log` (not in the repository).
+- **Element themes:** the dots to the right of the badges change the accent color
   (Geo, Anemo, Pyro, Hydro, Electro, Dendro).
-- **Claro / escuro:** o botão de sol/lua no topo troca o modo. Até você escolher, o app
-  segue o tema do Windows.
-- O app lembra o tema, o modo e se Recent sessions estava aberto (em `src/ui_estado.txt`).
+- **Light / dark:** the sun/moon button at the top switches the mode. Until you pick
+  one, the app follows the Windows theme.
+- The app remembers the theme, the mode and whether Recent sessions was open (in
+  `src/ui_estado.txt`).
 
-## Arquivos
+## Files
 
-| Arquivo | Para quê |
+| File | Purpose |
 |---|---|
-| `src/GenshinUnlockerFPS.ps1` | O app (PowerShell + WPF) |
-| `src/fps_config.json` | Configuração do FPS Unlocker |
-| `src/icone.png` | Ícone e arte do cabeçalho, extraídos do Unlocker |
-| `src/Genshin 300 FPS.bat` | Versão antiga em linha de comando, mesma lógica |
-| `criar-atalho.ps1` | Cria o atalho com ícone e "executar como administrador" |
+| `src/GenshinUnlockerFPS.ps1` | The app (PowerShell + WPF) |
+| `src/fps_config.json` | FPS Unlocker settings |
+| `src/icone.png` | Header art, taken from the Unlocker |
+| `src/app.ico`, `src/app.png` | The app's own icon (built by `tools/make-icon.ps1`) |
+| `src/Genshin 300 FPS.bat` | Older command-line version, same logic |
+| `create-shortcut.ps1` | Creates the shortcut with the icon and "Run as administrator" |
 
-O app é um script, não um `.exe`, de propósito: um executável novo e sem
-assinatura seria bloqueado pelo próprio Controle Inteligente de Aplicativos.
+The app is a script, not an `.exe`, on purpose: a new unsigned executable would be
+blocked by Smart App Control itself.
