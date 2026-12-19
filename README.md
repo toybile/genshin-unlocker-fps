@@ -13,7 +13,7 @@ O app fica em inglês. Ao clicar em **Play**, ele:
 
 ## Telas
 
-| Pronto para jogar (Recent sessions aberto) | Durante a partida | Partida encerrada |
+| Pronto para jogar | Durante a partida | Partida encerrada |
 |---|---|---|
 | <img src="docs/1-inicio.png" width="260"> | <img src="docs/2-jogando.png" width="260"> | <img src="docs/3-fim.png" width="260"> |
 
@@ -108,8 +108,8 @@ conhecidos de banimento por ele, mas o risco é de quem usa.
 
 ## Uso
 
-- Escolha o FPS no seletor (de 60 a 360, de 1 em 1). O valor é gravado em
-  `src/fps_config.json`.
+- Escolha o FPS nos atalhos (60, 144, 240, 300, 500, 1000) ou no controle
+  deslizante (de 60 a 1000, de 1 em 1). O valor é gravado em `src/fps_config.json`.
 - Clique em **Play**. Antes de tudo, o app compara a versão instalada (`config.ini`
   da pasta do jogo) com a versão atual no servidor público da HoYoverse. Se houver
   atualização, a tela mostra as duas versões e pergunta se você quer baixar:
@@ -128,9 +128,14 @@ conhecidos de banimento por ele, mas o risco é de quem usa.
 - Passe o mouse nos selos do topo para ver o que cada um significa: o de proteção
   explica que é o **Smart App Control**, se está ligado ou desligado, onde fica no
   Windows e o valor no registro; o do jogo diz se o `GenshinImpact.exe` está aberto.
-- **Recent sessions** é recolhível: clique na barra para abrir ou fechar. O app lembra
-  a escolha (em `src/ui_estado.txt`). O histórico fica salvo em `src/historico.log`
-  (fora do repositório).
+- **Recent sessions** é recolhível: clique na barra para abrir ou fechar. Dentro há um
+  gráfico com as horas jogadas nos últimos 7 dias (passe o mouse numa barra para ver o
+  total do dia). O histórico fica salvo em `src/historico.log` (fora do repositório).
+- **Temas de elemento:** as bolinhas à direita dos selos trocam a cor de destaque
+  (Geo, Anemo, Pyro, Hydro, Electro, Dendro).
+- **Claro / escuro:** o botão de sol/lua no topo troca o modo. Até você escolher, o app
+  segue o tema do Windows.
+- O app lembra o tema, o modo e se Recent sessions estava aberto (em `src/ui_estado.txt`).
 
 ## Arquivos
 
